@@ -123,6 +123,53 @@ export function computeGoalsByPlayerAndPeriod(rawEvents: ScoresheetEvent[]): Goa
   return { goalsByPlayerAndPeriod: goals, closedPeriods };
 }
 
+export interface PlayerGoalMatrix {
+  /** Null while that period is still open and this player has no goals in it. */
+  q1: number | null;
+  q2: number | null;
+  q3: number | null;
+  q4: number | null;
+  ot: number | null;
+  tot: number;
+}
+
+/**
+ * Player goal cells for the roster matrix.
+ * A goal counts in its period as soon as it is entered. A zero is written only
+ * after that period closes, matching the paper sheet's end-of-quarter fill-in.
+ */
+export function playerGoalMatrix(
+  breakdown: GoalsByPlayer,
+  side: TeamSide,
+  capNumber: string
+): PlayerGoalMatrix {
+  const byPeriod = breakdown.goalsByPlayerAndPeriod[side]?.[capNumber];
+  const cell = (period: number): number | null => {
+    const count = byPeriod?.[period] ?? 0;
+    if (count > 0 || breakdown.closedPeriods.has(period)) return count;
+    return null;
+  };
+  let otTotal = 0;
+  let tot = 0;
+  if (byPeriod) {
+    for (const [periodStr, count] of Object.entries(byPeriod)) {
+      const period = Number(periodStr);
+      if (!Number.isInteger(period) || count == null) continue;
+      tot += count;
+      if (period >= 5) otTotal += count;
+    }
+  }
+  const otClosed = [...breakdown.closedPeriods].some((period) => period >= 5);
+  return {
+    q1: cell(1),
+    q2: cell(2),
+    q3: cell(3),
+    q4: cell(4),
+    ot: otTotal > 0 || otClosed ? otTotal : null,
+    tot,
+  };
+}
+
 export type FoulsByPlayer = Record<TeamSide, Record<string, string[]>>;
 
 /** Up to 3 personal fouls per cap: `E` exclusion, `P` penalty, `M` misconduct from a red card. */

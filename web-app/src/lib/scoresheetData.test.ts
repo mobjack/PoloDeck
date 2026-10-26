@@ -4,10 +4,12 @@ import {
   buildProgressRows,
   chronologyEventCode,
   computeFoulsByPlayer,
+  computeGoalsByPlayerAndPeriod,
   computeScoreByQuarter,
   computeTimeoutCalls,
   eventCellJustify,
   formatFoulSlot,
+  playerGoalMatrix,
   type ScoresheetEvent,
 } from "./scoresheetData";
 
@@ -65,6 +67,50 @@ describe("computeScoreByQuarter", () => {
     ];
     const s = computeScoreByQuarter(events, 1, 1);
     assert.deepEqual(s.ot, { home: 1, away: 1 });
+  });
+});
+
+describe("playerGoalMatrix", () => {
+  it("posts a goal in the open quarter and the total as soon as it is entered", () => {
+    const events = sampleLog();
+    const breakdown = computeGoalsByPlayerAndPeriod(events);
+    const home = playerGoalMatrix(breakdown, "HOME", "4");
+    assert.equal(home.q1, 1);
+    assert.equal(home.q2, 1);
+    assert.equal(home.q3, null);
+    assert.equal(home.tot, 2);
+
+    const away = playerGoalMatrix(breakdown, "AWAY", "7");
+    assert.equal(away.q1, 1);
+    assert.equal(away.tot, 1);
+
+    const quiet = playerGoalMatrix(breakdown, "HOME", "2");
+    assert.equal(quiet.q1, 0);
+    assert.equal(quiet.q2, null);
+    assert.equal(quiet.tot, 0);
+  });
+
+  it("keeps an open quarter blank until that player scores, then counts an overtime goal immediately", () => {
+    seq = 0;
+    const events: ScoresheetEvent[] = [
+      ev("GOAL_HOME", { capNumber: "5", delta: 1 }),
+      ev("GOAL_HOME", { capNumber: "5", delta: 1 }),
+      ev("GOAL_HOME", { capNumber: "5", delta: -1 }),
+    ];
+    const open = playerGoalMatrix(computeGoalsByPlayerAndPeriod(events), "HOME", "5");
+    assert.equal(open.q1, 1);
+    assert.equal(open.tot, 1);
+    assert.equal(open.ot, null);
+
+    seq = 0;
+    const overtime: ScoresheetEvent[] = [
+      ev("PERIOD_ADVANCED", { from: 4, to: 5 }),
+      ev("GOAL_AWAY", { capNumber: "9", delta: 1 }),
+    ];
+    const ot = playerGoalMatrix(computeGoalsByPlayerAndPeriod(overtime), "AWAY", "9");
+    assert.equal(ot.ot, 1);
+    assert.equal(ot.tot, 1);
+    assert.equal(ot.q4, 0);
   });
 });
 
