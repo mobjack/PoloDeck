@@ -8,7 +8,7 @@ COPY scripts ./scripts
 COPY src ./src
 
 RUN npm ci \
-  && npm audit --omit=dev --audit-level=high \
+  && npm audit --audit-level=low \
   && npx prisma generate \
   && npm test \
   && npm run build \
