@@ -2211,6 +2211,17 @@
   font-size: 0.9rem;
 }
 
+.edit-game-delete-confirm-label input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--pd-border-strong);
+  border-radius: 9px;
+  background: #0b111a;
+  color: var(--pd-text);
+  font: inherit;
+}
+
 @media (prefers-color-scheme: light) {
   .edit-game-danger {
     border-top-color: rgba(0, 0, 0, 0.12);
@@ -4976,6 +4987,74 @@ textarea:focus {
 
 .page--game-day-edit {
   max-width: 1100px;
+}
+
+.game-day-edit-games,
+.game-day-edit-danger {
+  margin-top: 1.5rem;
+  padding: 1.15rem 1.25rem;
+  border: 1px solid var(--pd-border);
+  border-radius: 15px;
+  background: var(--pd-surface-soft);
+}
+
+.game-day-edit-danger {
+  border-color: rgba(255, 123, 130, 0.35);
+}
+
+.game-day-edit-games h2,
+.game-day-edit-danger-title {
+  margin: 0 0 0.4rem;
+  font-size: 1.1rem;
+}
+
+.game-day-edit-danger-text,
+.game-day-edit-empty {
+  margin: 0 0 0.9rem;
+  font-size: 0.9rem;
+  color: #cdd7e5;
+}
+
+.game-day-edit-game-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.game-day-edit-game-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--pd-border);
+  border-radius: 10px;
+  background: rgba(11, 17, 26, 0.55);
+}
+
+.game-day-edit-game-matchup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.55rem 0.85rem;
+  min-width: 0;
+}
+
+.game-day-edit-game-score {
+  font-variant-numeric: tabular-nums;
+  color: #b9c5d6;
+}
+
+.game-day-edit-game-live {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9db4ff;
 }
 
 .form.form--landscape {
