@@ -56,3 +56,7 @@ The publication workflow triggers on v* tags and immediately publishes version a
 - After authorized publication, verify both image manifests/digests, archives/version configuration, release notes and clean-machine install/upgrade. No publication or deployment has been performed by this preparation.
 
 Readiness remains CONDITIONAL pending Q&R, HQ scope/version approval, Windows validation, proven prior image availability and publication authorization/control decisions.
+
+## Q&R follow-up
+
+Rehearsal reruns now create unique evidence directories and label every container/network with that invocation’s ownership token. Cleanup queries matching labels and verifies ownership before removing resource IDs, including partial setup failures. No fixed-name cleanup remains. Evidence text has trailing whitespace/terminal blank lines normalized only; underlying recorded results are unchanged.

@@ -1,22 +1,22 @@
 Created /private/tmp/polodeck-release-bundle/deploy/.env with a generated database password.
 TEST HARNESS: local images; pull skipped
- Network pd-release-installer_default Creating 
- Volume pd-release-installer_polodeck-postgres-data Creating 
- Volume pd-release-installer_polodeck-postgres-data Creating 
- Network pd-release-installer_default Creating 
- Volume pd-release-installer_polodeck-postgres-data Created 
- Volume pd-release-installer_polodeck-postgres-data Created 
- Network pd-release-installer_default Created 
- Network pd-release-installer_default Created 
- Container pd-release-installer-postgres-1 Creating 
- Container pd-release-installer-postgres-1 Created 
- Container pd-release-installer-postgres-1 Starting 
- Container pd-release-installer-postgres-1 Started 
- Container pd-release-installer-postgres-1 Running 
- Container pd-release-installer-postgres-1 Waiting 
- Container pd-release-installer-postgres-1 Healthy 
- Container pd-release-installer-polodeck-api-run-99ecc7069f87 Creating 
- Container pd-release-installer-polodeck-api-run-99ecc7069f87 Created 
+ Network pd-release-installer_default Creating
+ Volume pd-release-installer_polodeck-postgres-data Creating
+ Volume pd-release-installer_polodeck-postgres-data Creating
+ Network pd-release-installer_default Creating
+ Volume pd-release-installer_polodeck-postgres-data Created
+ Volume pd-release-installer_polodeck-postgres-data Created
+ Network pd-release-installer_default Created
+ Network pd-release-installer_default Created
+ Container pd-release-installer-postgres-1 Creating
+ Container pd-release-installer-postgres-1 Created
+ Container pd-release-installer-postgres-1 Starting
+ Container pd-release-installer-postgres-1 Started
+ Container pd-release-installer-postgres-1 Running
+ Container pd-release-installer-postgres-1 Waiting
+ Container pd-release-installer-postgres-1 Healthy
+ Container pd-release-installer-polodeck-api-run-99ecc7069f87 Creating
+ Container pd-release-installer-polodeck-api-run-99ecc7069f87 Created
 Prisma schema loaded from prisma/schema.prisma
 Datasource "db": PostgreSQL database "polodeck", schema "public" at "postgres:5432"
 
@@ -65,42 +65,42 @@ migrations/
     └─ migration.sql
   └─ 20261025143000_card_issued/
     └─ migration.sql
-      
+
 All migrations have been successfully applied.
 npm notice
 npm notice New major version of npm available! 10.8.2 -> 12.2.3
 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
 npm notice To update run: npm install -g npm@12.2.3
 npm notice
- Container pd-release-installer-postgres-1 Running 
- Container pd-release-installer-polodeck-api-1 Creating 
- Container pd-release-installer-polodeck-api-1 Created 
- Container pd-release-installer-web-app-1 Creating 
- Container pd-release-installer-web-app-1 Created 
- Container pd-release-installer-postgres-1 Waiting 
- Container pd-release-installer-postgres-1 Healthy 
- Container pd-release-installer-polodeck-api-1 Starting 
- Container pd-release-installer-polodeck-api-1 Started 
- Container pd-release-installer-polodeck-api-1 Waiting 
- Container pd-release-installer-polodeck-api-1 Healthy 
- Container pd-release-installer-web-app-1 Starting 
- Container pd-release-installer-web-app-1 Started 
+ Container pd-release-installer-postgres-1 Running
+ Container pd-release-installer-polodeck-api-1 Creating
+ Container pd-release-installer-polodeck-api-1 Created
+ Container pd-release-installer-web-app-1 Creating
+ Container pd-release-installer-web-app-1 Created
+ Container pd-release-installer-postgres-1 Waiting
+ Container pd-release-installer-postgres-1 Healthy
+ Container pd-release-installer-polodeck-api-1 Starting
+ Container pd-release-installer-polodeck-api-1 Started
+ Container pd-release-installer-polodeck-api-1 Waiting
+ Container pd-release-installer-polodeck-api-1 Healthy
+ Container pd-release-installer-web-app-1 Starting
+ Container pd-release-installer-web-app-1 Started
 PoloDeck is ready at http://localhost:18089
 Backup written to /private/tmp/polodeck-release-bundle/deploy/backups/polodeck-20261228T023940Z.sql
- Container pd-release-installer-web-app-1 Stopping 
- Container pd-release-installer-web-app-1 Stopped 
- Container pd-release-installer-web-app-1 Removing 
- Container pd-release-installer-web-app-1 Removed 
- Container pd-release-installer-polodeck-api-1 Stopping 
- Container pd-release-installer-polodeck-api-1 Stopped 
- Container pd-release-installer-polodeck-api-1 Removing 
- Container pd-release-installer-polodeck-api-1 Removed 
- Container pd-release-installer-postgres-1 Stopping 
- Container pd-release-installer-postgres-1 Stopped 
- Container pd-release-installer-postgres-1 Removing 
- Container pd-release-installer-postgres-1 Removed 
- Network pd-release-installer_default Removing 
- Network pd-release-installer_default Removed 
+ Container pd-release-installer-web-app-1 Stopping
+ Container pd-release-installer-web-app-1 Stopped
+ Container pd-release-installer-web-app-1 Removing
+ Container pd-release-installer-web-app-1 Removed
+ Container pd-release-installer-polodeck-api-1 Stopping
+ Container pd-release-installer-polodeck-api-1 Stopped
+ Container pd-release-installer-polodeck-api-1 Removing
+ Container pd-release-installer-polodeck-api-1 Removed
+ Container pd-release-installer-postgres-1 Stopping
+ Container pd-release-installer-postgres-1 Stopped
+ Container pd-release-installer-postgres-1 Removing
+ Container pd-release-installer-postgres-1 Removed
+ Network pd-release-installer_default Removing
+ Network pd-release-installer_default Removed
 Containers removed. Database volume and /private/tmp/polodeck-release-bundle/deploy/.env were preserved.
- Volume pd-release-installer_polodeck-postgres-data Removing 
- Volume pd-release-installer_polodeck-postgres-data Removed 
+ Volume pd-release-installer_polodeck-postgres-data Removing
+ Volume pd-release-installer_polodeck-postgres-data Removed
