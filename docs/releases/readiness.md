@@ -60,3 +60,32 @@ Readiness remains CONDITIONAL pending Q&R, HQ scope/version approval, Windows va
 ## Q&R follow-up
 
 Rehearsal reruns now create unique evidence directories and label every container/network with that invocation’s ownership token. Cleanup queries matching labels and verifies ownership before removing resource IDs, including partial setup failures. No fixed-name cleanup remains. Evidence text has trailing whitespace/terminal blank lines normalized only; underlying recorded results are unchanged.
+
+## Rollback artifact discovery and first-release recovery
+
+Read-only checks: GitHub release list returned no releases; repository tags API returned an empty list; publish-containers.yml run history returned no runs. Container package enumeration returned HTTP 403 (credential lacks read:packages); anonymous manifest reads for both ghcr.io/mobjack/polodeck-api:latest and polodeck-web:latest were denied. Thus no prior published image digest could be verified. This does NOT prove private images do not exist. No registry credentials were changed and no images were pushed.
+
+HQ must classify the rollout before publication:
+
+- Existing installations: obtain authenticated read access and independently verify the exact prior approved API/web digests, architecture manifests and availability. Without that evidence operational rollback is blocked; the historical audit-bypassed harness is not an approved substitute.
+- Confirmed first release to fresh installations: no prior image rollback exists. Retain the approved release images/digests/configuration and a verified pre-operation database backup. On failed initial installation, stop the disposable failed stack and correct/reinstall before accepting data. After users have entered data, preserve an incident dump, restore the verified last-good backup into a fresh database and run the same approved release digests (or a separately approved repair release). Communicate recovery-point data loss; never silently discard entered data. Do not promise downgrade to nonexistent prior versions.
+- Migration of an existing locally built/unpublished installation is NOT a fresh install: retain and approve its known-good image artifacts and verify restoration before upgrading, or block rollout. HQ must approve this strategy and recovery point.
+
+## Windows validation limitation and required Q&R procedure
+
+Preparing host is Darwin with Linux Docker tooling; pwsh is not installed. No Windows/Docker Desktop environment is connected. A Linux PowerShell container would not establish Windows PowerShell 5.1 behavior, Windows filesystem/encoding, Docker Desktop/WSL2 operation or firewall/device networking. No native Windows installer execution is claimed. Windows support remains in scope; this is an outstanding validation gate, not a change to supported platforms.
+
+Minimum required Windows test on an isolated supported Windows machine with Docker Desktop Linux containers/WSL2:
+
+1. Record Windows, Docker/Compose and PowerShell versions; exercise Windows PowerShell 5.1 and PowerShell 7 if advertised. Use a clean directory (including spaces/non-ASCII in one run), unique Compose project, loopback-only spare port and synthetic data. Never use a customer database.
+2. Extract both installer archives, verify expected files and source/version. Syntax/help and missing-Docker/stopped-engine/invalid-command errors must fail clearly without changing existing installations.
+3. Before publication, use a TEST COPY of compose.yml with locally loaded candidate images; intercept pull only in the harness and record this limitation. Run install; verify generated secret/environment, health/UI/API and migration success. Confirm exit-code propagation on forced migration and pull failures. After authorized publication, separately repeat against registry images by approved digests.
+4. Enter representative data (including Unicode player/team names), run backup and verify the SQL file restores with psql ON_ERROR_STOP into a separate empty database with matching selected records. Specifically check Windows PowerShell Set-Content UTF-8/BOM/newline behavior and failed pg_dump handling; do not accept backup success based only on file existence.
+5. Exercise start/stop/status, version-specific update, uninstall preserving the volume, and reinstall preserving data. Image rollback does not restore a database; validate the documented fresh-database recovery plan instead. A prior-version test requires verified prior approved images.
+6. Simulate unavailable registry/invalid credentials, occupied port and health timeout. Confirm nonzero failure, preserved data and actionable errors. Clean only labeled test resources. Retain commands, logs, image digests and restore comparisons for Q&R.
+
+Publication remains blocked until Q&R accepts native Windows results or HQ explicitly decides how to handle that gate; this report does not grant a waiver.
+
+## Refreshed architecture evidence
+
+All four builds were rerun with --no-cache from an immutable git archive of 8115e3553e41aa78ba6a76a9e6ee7293c3c96691. build-summary.txt maps each image to platform, exact source, local config identity, exported manifest digest and retained full successful audit/test/build logs under evidence/architecture-builds/. Later candidate changes are documentation/evidence only; runtime source is unchanged. These are local build digests, not claims of GHCR publication or remote manifest availability.

@@ -1,0 +1,10 @@
+Read-only discovery results:
+GitHub releases: empty list.
+GitHub repository tags: [].
+Publish PoloDeck containers workflow runs: [].
+Container package enumeration: HTTP 403; read:packages scope required.
+Anonymous GHCR API latest manifest: denied.
+Anonymous GHCR web latest manifest: denied.
+No verified prior published rollback image/digest available to this reviewer.
+Private image existence remains unknown; first-release and existing-installation strategies are distinguished in readiness.md.
+Host: Darwin. pwsh: not found. Native Windows installer validation remains outstanding.
