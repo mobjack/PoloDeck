@@ -60,6 +60,12 @@ export async function registerGameRoutes(app: FastifyInstance) {
     return service.setActiveGame(params.gameDayId, body.gameId);
   });
 
+  app.delete("/game-days/:gameDayId", async (request, reply) => {
+    const params = gameDayIdParamSchema.parse(request.params);
+    await service.deleteGameDay(params.gameDayId);
+    reply.code(204);
+  });
+
   app.post("/games", async (request, reply) => {
     const body = createGameBodySchema.parse(request.body);
     const aggregate = await service.createGame(body);

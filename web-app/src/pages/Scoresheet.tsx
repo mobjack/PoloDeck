@@ -13,6 +13,7 @@ import {
   computeTimeoutCalls,
   eventCellJustify,
   formatFoulSlot,
+  playerGoalMatrix,
   sortGameEventsAsc,
   type ProgressRow,
 } from "../lib/scoresheetData";
@@ -169,32 +170,19 @@ export function Scoresheet() {
   const awayPlayers = rosterFor("AWAY");
 
   const getMatrixGoals = (side: TeamSide, capNumber: string): MatrixGoals => {
-    const byPeriod = goalsByPlayerAndPeriod[side]?.[capNumber];
-    const cell = (period: number): string => {
-      if (!byPeriod) return "";
-      if (!closedPeriods.has(period)) return "";
-      const n = byPeriod[period];
-      return n ? String(n) : "";
-    };
-    let ot = 0;
-    let tot = 0;
-    if (byPeriod) {
-      for (const [periodStr, count] of Object.entries(byPeriod)) {
-        const period = Number(periodStr);
-        if (!Number.isInteger(period) || count === undefined) continue;
-        if (closedPeriods.has(period)) {
-          tot += count;
-          if (period >= 5) ot += count;
-        }
-      }
-    }
+    const cells = playerGoalMatrix(
+      { goalsByPlayerAndPeriod, closedPeriods },
+      side,
+      capNumber
+    );
+    const show = (count: number | null) => (count ? String(count) : "");
     return {
-      q1: cell(1),
-      q2: cell(2),
-      q3: cell(3),
-      q4: cell(4),
-      ot: ot ? String(ot) : "",
-      tot: tot ? String(tot) : "",
+      q1: show(cells.q1),
+      q2: show(cells.q2),
+      q3: show(cells.q3),
+      q4: show(cells.q4),
+      ot: show(cells.ot),
+      tot: show(cells.tot),
     };
   };
 

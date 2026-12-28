@@ -253,6 +253,8 @@ export const api = {
         `/game-days/${gameDayId}/active-game`,
         { method: "PUT", json: { gameId } }
       ),
+    delete: (id: string) =>
+      request<void>(`/game-days/${id}`, { method: "DELETE" }),
   },
   games: {
     list: () =>

@@ -357,6 +357,25 @@ export class GameService {
     await this.prisma.game.delete({ where: { id: gameId } });
   }
 
+  /** Remove a game day and every game that belongs to it. */
+  async deleteGameDay(gameDayId: string): Promise<void> {
+    const existing = await this.prisma.gameDay.findUnique({
+      where: { id: gameDayId },
+      select: { id: true },
+    });
+    if (!existing) throw this.notFound("Game day not found");
+
+    await this.prisma.$transaction(async (tx) => {
+      // activeGameId points at a game, so clear it before those games are removed.
+      await tx.gameDay.update({
+        where: { id: gameDayId },
+        data: { activeGameId: null },
+      });
+      await tx.game.deleteMany({ where: { gameDayId } });
+      await tx.gameDay.delete({ where: { id: gameDayId } });
+    });
+  }
+
   async listAllDevices(): Promise<DeviceSummary[]> {
     const devices = await this.prisma.device.findMany({
       orderBy: { createdAt: "asc" },

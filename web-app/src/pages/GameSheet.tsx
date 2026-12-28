@@ -22,6 +22,7 @@ import {
   computeScoreByQuarter,
   computeTimeoutCalls,
   formatSeconds,
+  playerGoalMatrix,
   sortGameEventsAsc,
 } from "../lib/scoresheetData";
 import { createGameSocket } from "../lib/socketUrl";
@@ -282,26 +283,20 @@ export function GameSheet() {
     side: "HOME" | "AWAY",
     capNumber: string
   ): { q1: number | "—"; q2: number | "—"; q3: number | "—"; q4: number | "—"; ot: number | "—"; tot: number } => {
-    const byPeriod = goalsByPlayerAndPeriod[side]?.[capNumber];
-    const otPlayed = [...closedPeriods].some((period) => period >= 5);
-    if (!byPeriod) {
-      return { q1: "—", q2: "—", q3: "—", q4: "—", ot: otPlayed ? 0 : "—", tot: 0 };
-    }
-    const q1 = closedPeriods.has(1) ? (byPeriod[1] ?? 0) : "—";
-    const q2 = closedPeriods.has(2) ? (byPeriod[2] ?? 0) : "—";
-    const q3 = closedPeriods.has(3) ? (byPeriod[3] ?? 0) : "—";
-    const q4 = closedPeriods.has(4) ? (byPeriod[4] ?? 0) : "—";
-    let otTotal = 0;
-    let tot = 0;
-    for (const [periodStr, count] of Object.entries(byPeriod)) {
-      const period = Number(periodStr);
-      if (!Number.isInteger(period) || count === undefined) continue;
-      if (closedPeriods.has(period)) {
-        tot += count;
-        if (period >= 5) otTotal += count;
-      }
-    }
-    return { q1, q2, q3, q4, ot: otPlayed ? otTotal : "—", tot };
+    const cells = playerGoalMatrix(
+      { goalsByPlayerAndPeriod, closedPeriods },
+      side,
+      capNumber
+    );
+    const show = (count: number | null): number | "—" => (count == null ? "—" : count);
+    return {
+      q1: show(cells.q1),
+      q2: show(cells.q2),
+      q3: show(cells.q3),
+      q4: show(cells.q4),
+      ot: show(cells.ot),
+      tot: cells.tot,
+    };
   };
 
   const sumRosterGoals = (
