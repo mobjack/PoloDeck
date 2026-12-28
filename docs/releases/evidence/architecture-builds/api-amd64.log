@@ -1,0 +1,263 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 847B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:20-alpine
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [builder 1/7] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+#4 resolve docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293 done
+#4 DONE 0.0s
+
+#5 [builder 2/7] WORKDIR /app
+#5 CACHED
+
+#6 [internal] load build context
+#6 transferring context: 246.13kB done
+#6 DONE 0.0s
+
+#7 [builder 3/7] COPY package.json package-lock.json tsconfig.json tsconfig.build.json ./
+#7 DONE 0.0s
+
+#8 [builder 4/7] COPY prisma ./prisma
+#8 DONE 0.0s
+
+#9 [builder 5/7] COPY scripts ./scripts
+#9 DONE 0.0s
+
+#10 [builder 6/7] COPY src ./src
+#10 DONE 0.0s
+
+#11 [builder 7/7] RUN npm ci   && npm audit --audit-level=low   && npx prisma generate   && npm test   && npm run build   && npm prune --omit=dev
+#11 1.884 npm warn deprecated @types/socket.io@3.0.2: This is a stub types definition. socket.io provides its own type definitions, so you do not need this installed.
+#11 9.265
+#11 9.265 > polodeck-server@0.1.0 postinstall
+#11 9.265 > prisma generate
+#11 9.265
+#11 10.57 Prisma schema loaded from prisma/schema.prisma
+#11 11.01 ┌─────────────────────────────────────────────────────────┐
+#11 11.01 │  Update available 6.19.2 -> 8.0.1                       │
+#11 11.01 │                                                         │
+#11 11.01 │  This is a major update - please follow the guide at    │
+#11 11.01 │  https://pris.ly/d/major-version-upgrade                │
+#11 11.01 │                                                         │
+#11 11.01 │  Run the following to update                            │
+#11 11.01 │    npm i --save-dev prisma@latest                       │
+#11 11.01 │    npm i @prisma/client@latest                          │
+#11 11.01 └─────────────────────────────────────────────────────────┘
+#11 11.01
+#11 11.01 ✔ Generated Prisma Client (v6.19.2) to ./src/generated/prisma in 117ms
+#11 11.01
+#11 11.01 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+#11 11.01
+#11 11.01 Tip: Want to turn off tips and other hints? https://pris.ly/tip-4-nohints
+#11 11.01
+#11 11.04
+#11 11.04 added 118 packages, and audited 119 packages in 11s
+#11 11.04
+#11 11.04 31 packages are looking for funding
+#11 11.04   run `npm fund` for details
+#11 11.04
+#11 11.04 found 0 vulnerabilities
+#11 11.04 npm notice
+#11 11.04 npm notice New major version of npm available! 10.8.2 -> 12.2.3
+#11 11.04 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#11 11.04 npm notice To update run: npm install -g npm@12.2.3
+#11 11.04 npm notice
+#11 11.95 found 0 vulnerabilities
+#11 13.86 Prisma schema loaded from prisma/schema.prisma
+#11 14.29
+#11 14.29 ✔ Generated Prisma Client (v6.19.2) to ./src/generated/prisma in 114ms
+#11 14.29
+#11 14.29 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+#11 14.29
+#11 14.29 Tip: Interested in query caching in just a few lines of code? Try Accelerate today! https://pris.ly/tip-3-accelerate
+#11 14.29
+#11 14.73
+#11 14.73 > polodeck-server@0.1.0 test
+#11 14.73 > tsx --test src/lib/rolledPlayer.test.ts src/lib/cards.test.ts src/lib/timeoutRules.test.ts src/lib/shotClockReset.test.ts src/services/gameEventRerun.sort.test.ts src/services/displaySync.test.ts
+#11 14.73
+#11 15.38 TAP version 13
+#11 16.34 # Subtest: player cards
+#11 16.34     # Subtest: counts yellow and red cards for a cap and ignores staff cards
+#11 16.34     ok 1 - counts yellow and red cards for a cap and ignores staff cards
+#11 16.34       ---
+#11 16.34       duration_ms: 2.169125
+#11 16.34       ...
+#11 16.34     # Subtest: rolls on three fouls, a second yellow, or any red
+#11 16.34     ok 2 - rolls on three fouls, a second yellow, or any red
+#11 16.34       ---
+#11 16.34       duration_ms: 0.278167
+#11 16.34       ...
+#11 16.34     1..2
+#11 16.34 ok 1 - player cards
+#11 16.34   ---
+#11 16.34   duration_ms: 3.375084
+#11 16.34   type: 'suite'
+#11 16.34   ...
+#11 16.40 # Subtest: rolled player fouls
+#11 16.40     # Subtest: counts exclusions and penalties together for the same cap
+#11 16.40     ok 1 - counts exclusions and penalties together for the same cap
+#11 16.40       ---
+#11 16.40       duration_ms: 1.541084
+#11 16.40       ...
+#11 16.40     # Subtest: allows the foul that rolls the player and blocks the next entry
+#11 16.40     ok 2 - allows the foul that rolls the player and blocks the next entry
+#11 16.40       ---
+#11 16.40       duration_ms: 0.894917
+#11 16.40       ...
+#11 16.40     1..2
+#11 16.40 ok 2 - rolled player fouls
+#11 16.40   ---
+#11 16.40   duration_ms: 3.34725
+#11 16.40   type: 'suite'
+#11 16.40   ...
+#11 16.40 # Subtest: resolveShotClockResetMs
+#11 16.40     # Subtest: resets to the full possession time when no target is given
+#11 16.40     ok 1 - resets to the full possession time when no target is given
+#11 16.40       ---
+#11 16.40       duration_ms: 2.306541
+#11 16.40       ...
+#11 16.40     # Subtest: resets to 20 seconds when the operator selects that reset
+#11 16.40     ok 2 - resets to 20 seconds when the operator selects that reset
+#11 16.40       ---
+#11 16.40       duration_ms: 0.585625
+#11 16.40       ...
+#11 16.40     # Subtest: rejects a 20-second reset when the full clock is shorter than 20 seconds
+#11 16.40     ok 3 - rejects a 20-second reset when the full clock is shorter than 20 seconds
+#11 16.40       ---
+#11 16.40       duration_ms: 0.295625
+#11 16.40       ...
+#11 16.40     1..3
+#11 16.40 ok 3 - resolveShotClockResetMs
+#11 16.40   ---
+#11 16.40   duration_ms: 4.586584
+#11 16.40   type: 'suite'
+#11 16.40   ...
+#11 16.41 # Subtest: timeout presets
+#11 16.41     # Subtest: uses two one-minute timeouts and no overtime for Olympic-style rules
+#11 16.41     ok 1 - uses two one-minute timeouts and no overtime for Olympic-style rules
+#11 16.41       ---
+#11 16.41       duration_ms: 1.430375
+#11 16.41       ...
+#11 16.41     # Subtest: uses NCAA and NFHS counts for college and high school
+#11 16.41     ok 2 - uses NCAA and NFHS counts for college and high school
+#11 16.41       ---
+#11 16.41       duration_ms: 0.358625
+#11 16.41       ...
+#11 16.41     1..2
+#11 16.42 ok 4 - timeout presets
+#11 16.42   ---
+#11 16.42   duration_ms: 3.292209
+#11 16.42   type: 'suite'
+#11 16.42   ...
+#11 16.42 # Subtest: remainingTimeouts
+#11 16.42     # Subtest: starts each team with the regulation allotment
+#11 16.42     ok 1 - starts each team with the regulation allotment
+#11 16.42       ---
+#11 16.42       duration_ms: 1.596042
+#11 16.42       ...
+#11 16.42     # Subtest: does not carry unused regulation full timeouts into overtime
+#11 16.42     ok 2 - does not carry unused regulation full timeouts into overtime
+#11 16.42       ---
+#11 16.42       duration_ms: 0.449875
+#11 16.42       ...
+#11 16.42     # Subtest: keeps an unused 30-second timeout available in overtime and spends it once
+#11 16.42     ok 3 - keeps an unused 30-second timeout available in overtime and spends it once
+#11 16.42       ---
+#11 16.42       duration_ms: 0.507208
+#11 16.42       ...
+#11 16.42     # Subtest: counts a 30-second timeout used in regulation against the overtime pool
+#11 16.42     ok 4 - counts a 30-second timeout used in regulation against the overtime pool
+#11 16.42       ---
+#11 16.42       duration_ms: 0.218084
+#11 16.42       ...
+#11 16.42     # Subtest: keeps one pool for the whole game when overtime is not separate
+#11 16.42     ok 5 - keeps one pool for the whole game when overtime is not separate
+#11 16.42       ---
+#11 16.42       duration_ms: 0.120625
+#11 16.42       ...
+#11 16.42     1..5
+#11 16.42 ok 5 - remainingTimeouts
+#11 16.42   ---
+#11 16.42   duration_ms: 3.483584
+#11 16.42   type: 'suite'
+#11 16.42   ...
+#11 16.42 # Subtest: display sync returns compact, time-anchored state
+#11 16.42 ok 6 - display sync returns compact, time-anchored state
+#11 16.42   ---
+#11 16.42   duration_ms: 9.933834
+#11 16.42   ...
+#11 16.42 # Subtest: unassigned display receives no game and a slower poll interval
+#11 16.42 ok 7 - unassigned display receives no game and a slower poll interval
+#11 16.42   ---
+#11 16.42   duration_ms: 0.478084
+#11 16.42   ...
+#11 16.47 # Subtest: sortEventsForRerun
+#11 16.48     # Subtest: orders by createdAt then id
+#11 16.48     ok 1 - orders by createdAt then id
+#11 16.48       ---
+#11 16.48       duration_ms: 18.5685
+#11 16.48       ...
+#11 16.48     1..1
+#11 16.48 ok 8 - sortEventsForRerun
+#11 16.48   ---
+#11 16.48   duration_ms: 19.330958
+#11 16.48   type: 'suite'
+#11 16.48   ...
+#11 16.51 1..8
+#11 16.51 # tests 17
+#11 16.51 # suites 6
+#11 16.51 # pass 17
+#11 16.51 # fail 0
+#11 16.51 # cancelled 0
+#11 16.51 # skipped 0
+#11 16.51 # todo 0
+#11 16.51 # duration_ms 1173.911459
+#11 16.94
+#11 16.94 > polodeck-server@0.1.0 build
+#11 16.94 > tsc -p tsconfig.build.json && npm run copy:prisma-client
+#11 16.94
+#11 21.26
+#11 21.26 > polodeck-server@0.1.0 copy:prisma-client
+#11 21.26 > node scripts/copy-prisma-client.mjs
+#11 21.26
+#11 21.54 copy-prisma-client: dist/generated/prisma
+#11 22.51
+#11 22.51 up to date, audited 115 packages in 631ms
+#11 22.51
+#11 22.51 31 packages are looking for funding
+#11 22.51   run `npm fund` for details
+#11 22.51
+#11 22.51 found 0 vulnerabilities
+#11 DONE 22.8s
+
+#12 [runner 3/6] COPY --from=builder /app/package.json ./package.json
+#12 DONE 0.0s
+
+#13 [runner 4/6] COPY --from=builder /app/node_modules ./node_modules
+#13 DONE 0.7s
+
+#14 [runner 5/6] COPY --from=builder /app/dist ./dist
+#14 DONE 0.1s
+
+#15 [runner 6/6] COPY --from=builder /app/prisma ./prisma
+#15 DONE 0.0s
+
+#16 exporting to image
+#16 exporting layers
+#16 exporting layers 5.4s done
+#16 exporting manifest sha256:9eaeb6d96628de0a84eaa19195187a107cd9a54b2ea1f3cfadbf9b9b0506742f done
+#16 exporting config sha256:3f29d1a481fbc8785d44fc13c94a4546d732d4bcfc33e6506bfc6a3b96a15027 done
+#16 exporting attestation manifest sha256:0d7287eed1b8c7969ba8d7b1da6467d60fd97b60c1eb68e1ac0f4a5ecc164c68 done
+#16 exporting manifest list sha256:3ade23e21d966aa101d2a7ecd5305112bc400e5a7389875edd190d648e940538 done
+#16 naming to docker.io/library/polodeck-evidence-api:amd64 done
+#16 DONE 5.4s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/6kdzo1pif64yp66lsjdq1egwk
