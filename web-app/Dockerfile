@@ -16,7 +16,7 @@ COPY web-app/public ./public
 COPY web-app/src ./src
 COPY web-app/scripts ./scripts
 
-RUN npm audit --omit=dev --audit-level=high && npm test && npm run lint && npm run build
+RUN npm audit --audit-level=low && npm test && npm run lint && npm run build
 
 FROM nginx:alpine AS runner
 
