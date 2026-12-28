@@ -1,0 +1,5 @@
+
+Invalid `prisma.gameEvent.findMany()` invocation:
+
+
+Value 'CARD_ISSUED' not found in enum 'GameEventType'
