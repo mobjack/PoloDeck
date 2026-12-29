@@ -128,8 +128,15 @@ switch ($Command.ToLowerInvariant()) {
     $file = Join-Path $backupDir ("polodeck-{0}.sql" -f (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ'))
     $user = Get-EnvValue 'POSTGRES_USER'
     $database = Get-EnvValue 'POSTGRES_DB'
-    & docker compose --project-directory $DeployDir --env-file $EnvFile -f $ComposeFile exec -T postgres pg_dump -U $user $database | Set-Content -Encoding utf8 $file
-    if ($LASTEXITCODE -ne 0) { throw 'Database backup failed.' }
+    # Do not leave a partial dump looking like a usable backup on failure.
+    $partial = "$file.$([guid]::NewGuid().ToString('N')).partial"
+    try {
+      & docker compose --project-directory $DeployDir --env-file $EnvFile -f $ComposeFile exec -T postgres pg_dump -U $user $database | Set-Content -Encoding utf8 $partial
+      if ($LASTEXITCODE -ne 0) { throw 'Database backup failed.' }
+      Move-Item -LiteralPath $partial -Destination $file -Force
+    } finally {
+      if (Test-Path -LiteralPath $partial) { Remove-Item -LiteralPath $partial -Force }
+    }
     Write-Output "Backup written to $file"
   }
   'uninstall' {

@@ -108,3 +108,11 @@ Publication remains blocked until Q&R accepts native Windows results or HQ expli
 ## Refreshed architecture evidence
 
 All four builds were rerun with --no-cache from an immutable git archive of 8115e3553e41aa78ba6a76a9e6ee7293c3c96691. build-summary.txt maps each image to platform, exact source, local config identity, exported manifest digest and retained full successful audit/test/build logs under evidence/architecture-builds/. Later candidate changes are documentation/evidence only; runtime source is unchanged. These are local build digests, not claims of GHCR publication or remote manifest availability.
+
+## Windows contract CI follow-up
+
+windows-installer.yml runs pull-request-triggered native Windows PowerShell 5.1 and PowerShell 7 contract tests on windows-2025, with contents:read only, no publication credentials, and no service startup. Each test creates a disposable path containing spaces/Unicode, builds/extracts ZIP and tar.gz bundles, parses the installer, mocks Docker/HTTP, verifies generated and preserved environment settings, argument forwarding, migration ordering, command/health failures, non-destructive uninstall and backup Unicode/failure handling. A separate step invokes actual Compose configuration validation without contacting a daemon. CI result must be checked for the exact candidate; adding a job is not a passing result.
+
+Discovered installer fix: failed pg_dump previously left a .sql file containing partial output. Backups now write to a unique partial path and move to the final name only after success, cleaning the partial file on failure. This does not establish database restore correctness or Windows access-control guarantees.
+
+Real Docker Desktop/WSL2 lifecycle, PostgreSQL restore with actual pg_dump output, firewall/device access and recovery against actual deployed artifacts remain separate native Windows gates. Existing-installation data preservation requirements remain unchanged. No runtime image rebuild was repeated for these PowerShell-only changes.
