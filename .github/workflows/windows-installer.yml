@@ -19,10 +19,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Windows bundle and mocked installer tests
-        shell: ${{ matrix.shell }}
-        run: ./tests/installer/windows.ps1
+        shell: pwsh
+        run: |
+          & '${{ matrix.shell }}' -NoProfile -File ./tests/installer/windows.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Installer contract failed' }
       - name: Validate real Compose configuration without starting services
-        shell: ${{ matrix.shell }}
+        shell: pwsh
         run: |
           docker compose --env-file deploy/.env.example -f deploy/compose.yml config --quiet
           if ($LASTEXITCODE -ne 0) { throw 'Compose configuration invalid' }
