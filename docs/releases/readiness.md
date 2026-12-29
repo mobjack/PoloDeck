@@ -28,7 +28,7 @@ Both API/web Dockerfiles built with buildx --platform linux/amd64 and linux/arm6
 
 Rehearsal used disposable PostgreSQL 16 databases and synthetic prior-schema data: a game day, game, score 2–1, player cap 1A, goal event and assigned device. Prior Prisma deployed prior migration history; a pg_dump was restored into a separate database with ON_ERROR_STOP. Selected data fingerprints matched before/after restore and after current migrations. This is representative fixture coverage, not a production-sized/customer-data trial or exhaustive field comparison.
 
-CARD_ISSUED was then inserted. Prior Prisma failed reading it with “Value 'CARD_ISSUED' not found in enum 'GameEventType'”. Restoring the pre-upgrade backup into a fresh database restored selected data fingerprints and old-client event reads. Do not approve image-only rollback against the upgraded database. The old production Docker build fails current audit; the historical test harness omitted only its audit step in a disposable copy. That image is not a deployable or approved release artifact; verified prior published images/digests remain necessary for operational rollback.
+CARD_ISSUED was then inserted. Prior Prisma failed reading it with “Value 'CARD_ISSUED' not found in enum 'GameEventType'”. Restoring the pre-upgrade backup into a fresh database restored selected data fingerprints and old-client event reads. Do not approve image-only rollback against the upgraded database. The old production Docker build fails current audit; the historical test harness omitted only its audit step in a disposable copy. That image is not a deployable or approved release artifact; verified artifacts from the actual prior deployment remain necessary for operational rollback (registry digests or independently tested local image archives).
 
 ### Operational recovery procedure for Q&R review
 
@@ -48,14 +48,14 @@ The publication workflow triggers on v* tags and immediately publishes version a
 
 ## Safe publication checklist — not executed
 
-- Q&R independently reviews exact candidate, full release scope, recovery evidence, both architectures and installer behavior; complete Windows/PowerShell and actual prior-image availability checks.
+- Q&R independently reviews exact candidate, full release scope, recovery evidence, both architectures and installer behavior; complete Windows/PowerShell and actual prior-image artifact availability checks.
 - HQ approves final scope/version, recovery point and operational rollback plan. Confirm license, image visibility, supported platforms, release notes and remote version uniqueness.
 - Verify release credentials/permissions and registry namespace; adopt a protected release environment/manual approval and ensure only the approved production commit can be tagged before relying on automated controls. This is a recommendation, not a claim those protections exist.
 - Merge only with explicit authorization; revalidate the exact prod-deck candidate and pin recorded source SHA. Confirm all required checks passed and no later unreviewed changes exist.
 - Treat pushing the v* tag as the publication action requiring separate explicit authorization. The current workflow writes latest immediately and may partially publish before a later job fails; decide latest/partial-failure handling in advance.
 - After authorized publication, verify both image manifests/digests, archives/version configuration, release notes and clean-machine install/upgrade. No publication or deployment has been performed by this preparation.
 
-Readiness remains CONDITIONAL pending Q&R, HQ scope/version approval, Windows validation, proven prior image availability and publication authorization/control decisions.
+Readiness remains CONDITIONAL pending Q&R, HQ scope/version approval, Windows validation, proven actual prior image artifact availability and publication authorization/control decisions.
 
 ## Q&R follow-up
 
@@ -65,11 +65,30 @@ Rehearsal reruns now create unique evidence directories and label every containe
 
 Read-only checks: GitHub release list returned no releases; repository tags API returned an empty list; publish-containers.yml run history returned no runs. Container package enumeration returned HTTP 403 (credential lacks read:packages); anonymous manifest reads for both ghcr.io/mobjack/polodeck-api:latest and polodeck-web:latest were denied. Thus no prior published image digest could be verified. This does NOT prove private images do not exist. No registry credentials were changed and no images were pushed.
 
-HQ must classify the rollout before publication:
+Eric confirmed this is an EXISTING installation with data to preserve. The first-release/no-existing-data alternative is not applicable to this rollout. Registry publication history does not change that classification.
 
-- Existing installations: obtain authenticated read access and independently verify the exact prior approved API/web digests, architecture manifests and availability. Without that evidence operational rollback is blocked; the historical audit-bypassed harness is not an approved substitute.
-- Confirmed first release to fresh installations: no prior image rollback exists. Retain the approved release images/digests/configuration and a verified pre-operation database backup. On failed initial installation, stop the disposable failed stack and correct/reinstall before accepting data. After users have entered data, preserve an incident dump, restore the verified last-good backup into a fresh database and run the same approved release digests (or a separately approved repair release). Communicate recovery-point data loss; never silently discard entered data. Do not promise downgrade to nonexistent prior versions.
-- Migration of an existing locally built/unpublished installation is NOT a fresh install: retain and approve its known-good image artifacts and verify restoration before upgrading, or block rollout. HQ must approve this strategy and recovery point.
+Operational rollback requires the actual installation’s known-good API/web image artifacts, verified pre-upgrade backup and protected configuration. Published registry digests are one way to retain images; verified local artifacts from that exact deployment are another. The historical compatibility harness and this machine’s candidate images are not substitutes.
+
+## Existing-installation information and required evidence
+
+Repository documentation offers two deployment paths: setup/ builds from a Git checkout, while deploy/ pulls registry images. Neither documentation nor a prod-deck branch SHA establishes what Eric’s installation actually runs. The rehearsal production-schema baseline was synthetic; actual installed migration history must be checked before treating it as representative.
+
+HQ/deployment owner must supply or authorize collection of the following, without posting secrets:
+
+- Host OS/CPU architecture and Docker/Compose versions; deployment owner and agreed access method. Is the installation this workstation or another host? No live host access is assumed.
+- Actual deployment path (setup/, deploy/, or custom), Compose project name, files/overrides and exact database service/volume or bind-mount mapping. Documentation’s default volume name must not be assumed.
+- Running API/web/PostgreSQL container image IDs, RepoDigests if present, platform and version labels. Record the running container’s immutable image ID, not merely its configured tag: local tags may have been rebuilt since the container started. If source-built, record checkout SHA and whether local modifications exist; do not collect source secrets.
+- Database PostgreSQL major version, applied Prisma migration names/checksums, database size and any external files/configuration needed for recovery. Supply a redacted configuration inventory; keep credentials in the owner’s approved secret store.
+- Existing backup location, date, retention, encryption/access controls, off-host copy and last successful independent restore. A backup file’s existence alone is insufficient.
+- Maintenance window, all writers/device clients to quiesce, acceptable downtime/recovery point, and approval for any post-backup data reconciliation. Do not infer permission to lose recorded games/events.
+
+### Preserving locally built running images
+
+After explicit authorization on the actual deployment, retain the immutable running API/web image IDs and associated platform/configuration metadata. Export those exact IDs with docker image save to protected archives (not a mutable tag assumed to match), record SHA-256 archive checksums, retain off-host copies, and load them on an isolated compatible Docker host. Verify loaded image IDs and run old-code health/data reads against a separately restored pre-upgrade database. Retain the required PostgreSQL version as well. Image archives do not include database volumes, bind-mounted files or secrets; preserve those through their own approved backup process. Do not prune/rebuild/recreate the source deployment before known-good artifacts are retained.
+
+These archives may contain sensitive build-time material and require restricted handling. No export, backup, live inspection or host access was performed in this preparation step. If the actual running artifacts cannot be recovered or an independently restored database cannot be validated, deployment remains blocked. Registry read:packages access is not mandatory if an independently verified local-artifact recovery path is established.
+
+The pre-upgrade backup must be taken from the actual installation at an approved consistent recovery point, restored into a fresh isolated database, and validated with those actual prior artifacts before migration is authorized. The tested CARD_ISSUED incompatibility still rules out assuming image-only rollback. Preserve both pre-upgrade recovery evidence and any later incident dump; rollback/reconciliation requires explicit recovery-point approval.
 
 ## Windows validation limitation and required Q&R procedure
 
