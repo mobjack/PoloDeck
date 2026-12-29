@@ -116,3 +116,5 @@ windows-installer.yml runs pull-request-triggered native Windows PowerShell 5.1 
 Discovered installer fix: failed pg_dump previously left a .sql file containing partial output. Backups now write to a unique partial path and move to the final name only after success, cleaning the partial file on failure. This does not establish database restore correctness or Windows access-control guarantees.
 
 Real Docker Desktop/WSL2 lifecycle, PostgreSQL restore with actual pg_dump output, firewall/device access and recovery against actual deployed artifacts remain separate native Windows gates. Existing-installation data preservation requirements remain unchanged. No runtime image rebuild was repeated for these PowerShell-only changes.
+
+Windows CI additionally exposed advanced PowerShell binding consuming Docker -d as -Debug. Invoke-Compose now forwards raw arguments; the contract test asserts the detached flag survives.

@@ -86,10 +86,10 @@ try {
     Expect-Failure { & $installer invalid-command } 'Unknown command accepted'
     & $installer backup | Out-Null
     $backups = Join-Path $deploy 'backups'
-    $dump = @(Get-ChildItem $backups -Filter '*.sql')
-    Assert ($dump.Count -eq 1) 'Backup missing'
-    Assert ([IO.File]::ReadAllText($dump[0].FullName).Contains($global:Dump)) 'Backup Unicode content changed'
-    Remove-Item $dump[0].FullName
+    $backupFiles = @(Get-ChildItem $backups -Filter '*.sql')
+    Assert ($backupFiles.Count -eq 1) 'Backup missing'
+    Assert ([IO.File]::ReadAllText($backupFiles[0].FullName).Contains($global:Dump)) 'Backup Unicode content changed'
+    Remove-Item $backupFiles[0].FullName
     $global:FailOn = 'pg_dump'
     Expect-Failure { & $installer backup } 'Failed dump reported success'
     Assert (@(Get-ChildItem $backups -File).Count -eq 0) 'Failed dump left apparent backup/partial file'
