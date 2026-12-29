@@ -60,6 +60,7 @@ try {
     Assert ($initial -match 'POSTGRES_PASSWORD=[a-f0-9]{48}') 'Generated password missing'
     $callSummary = $global:Calls -join "`n"
     Assert ($callSummary.Contains("--project-directory|$deploy|--env-file|$envFile")) 'Path argument forwarding failed'
+    Assert ($callSummary.Contains('up|-d|--remove-orphans')) 'Docker detached flag was consumed by PowerShell'
     Assert ($callSummary.Contains('config|--quiet')) 'Compose config not validated'
     Assert ($callSummary.Contains('run|--rm|polodeck-api|npx|prisma|migrate|deploy')) 'Migration command missing'
     Assert ($callSummary.IndexOf('|pull') -lt $callSummary.IndexOf('|migrate|deploy')) 'Migration ran before pull'

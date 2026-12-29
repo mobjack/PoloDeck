@@ -28,8 +28,8 @@ Docker Desktop and Docker Compose are prerequisites.
 }
 
 function Invoke-Compose {
-  param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Arguments)
-  & docker compose --project-directory $DeployDir --env-file $EnvFile -f $ComposeFile @Arguments
+  # Keep raw arguments: advanced binding consumes Docker -d as PowerShell -Debug.
+  & docker compose --project-directory $DeployDir --env-file $EnvFile -f $ComposeFile @args
   if ($LASTEXITCODE -ne 0) { throw "docker compose failed with exit code $LASTEXITCODE" }
 }
 
