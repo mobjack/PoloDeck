@@ -1,11 +1,11 @@
-# PoloDeck setup on Windows
+# PoloDeck setup on Windows — deferred draft
 
-PoloDeck runs entirely in Docker, so on Windows the only real requirement is a working Docker installation. Whatever Docker Desktop supports on your Windows machine is what PoloDeck supports.
+Windows is **not supported in the current release**. These retained instructions are an unvalidated draft for future work, not a supported installation guide. macOS/Linux are the current release targets. A dedicated Windows test environment and complete Windows-specific guide are required before support is reconsidered. See [Windows backlog](../docs/releases/windows-deferred.md).
 
 ## Prerequisites
 
 - **Windows 10/11** (64-bit).
-- **Docker Desktop for Windows** with the **WSL 2 backend** (recommended). Docker Desktop with Hyper-V also works.
+- **Docker Desktop for Windows** with the **WSL 2 backend** (recommended). Hyper-V operation has not been validated.
   - Download: <https://www.docker.com/products/docker-desktop/>
   - After install, start Docker Desktop and wait until it reports **"Engine running"**.
 - **PowerShell 5.1+** (ships with Windows) or PowerShell 7+.
@@ -128,4 +128,4 @@ docker compose up -d --build
 
 ## Limitations
 
-PoloDeck's Windows limitations are Docker's Windows limitations. As long as Docker Desktop can build and run the containers on your machine, PoloDeck will work.
+Passing PowerShell contract tests does not establish Docker Desktop, database recovery, firewall or device connectivity support. All remaining instructions in this draft require validation in the future Windows test environment.

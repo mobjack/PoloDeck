@@ -6,6 +6,8 @@ This report does not authorize publication, deployment or a final version.
 
 ## Proposed scope and draft notes
 
+**HQ/user scope decision: this release supports macOS and Linux only. Windows is deferred, not currently supported.** Windows code/regression CI is retained for future work; a dedicated test environment and complete Windows guide are backlog items. [Decision and backlog](https://app.notion.com/p/445041d1a9e981b1bc1bdce678fdc1bb). The long-term cross-platform charter objective is unchanged.
+
 All 20 stage-only commits (55 changed files) are inventoried in stage-change-inventory.txt. Proposed scope: promote the full tested stage tree; HQ must approve it.
 
 - Configure timeout rules per game day, including regulation/overtime pools and durations.
@@ -42,20 +44,20 @@ The installer rollback command only selects old images and runs forward migratio
 
 ## Installer and publication review
 
-Bash syntax/help, deployment Compose configuration, tar.gz and zip creation were checked. Bash lifecycle was exercised with a disposable project, local candidate images, pull interception and a loopback test port; this does not validate GHCR authentication/downloads or genuine previous published version rollback. PowerShell/Windows execution is unavailable on this host and remains a Q&R gate. Linux container execution is not a native macOS/Windows installation test.
+Bash syntax/help, deployment Compose configuration, tar.gz and zip creation were checked. Bash lifecycle was exercised with a disposable project, local candidate images, pull interception and a loopback test port; this does not validate GHCR authentication/downloads or genuine previous published version rollback. Native Windows Docker Desktop lifecycle is not validated and is deferred outside this release scope. Windows PowerShell contract CI passed on candidate 0c00a675e4f5fd8916d9ec7a54cddb0593c62b27; this does not establish Windows support. Linux container execution is not a native macOS/Windows installation test.
 
 The publication workflow triggers on v* tags and immediately publishes version and latest GHCR tags plus a GitHub release/installer bundles. It has contents:write and packages:write, no environment approval, no dependency on CI, and no branch/commit guard. It uses mutable action references/base images. No tag dry run was performed. Existing workflow artifact generation was inspected; bundle behavior was checked without executing publication steps. Docker CI push validation now names actual stage and prod-deck branches, replacing nonexistent main. Branch pushes/PRs do not match the v* publishing trigger.
 
 ## Safe publication checklist — not executed
 
-- Q&R independently reviews exact candidate, full release scope, recovery evidence, both architectures and installer behavior; complete Windows/PowerShell and actual prior-image artifact availability checks.
+- Q&R independently reviews exact candidate, full release scope, recovery evidence, both architectures and installer behavior; complete macOS/Linux installer and actual prior-image artifact availability checks. Windows is deferred by explicit HQ/user decision.
 - HQ approves final scope/version, recovery point and operational rollback plan. Confirm license, image visibility, supported platforms, release notes and remote version uniqueness.
 - Verify release credentials/permissions and registry namespace; adopt a protected release environment/manual approval and ensure only the approved production commit can be tagged before relying on automated controls. This is a recommendation, not a claim those protections exist.
 - Merge only with explicit authorization; revalidate the exact prod-deck candidate and pin recorded source SHA. Confirm all required checks passed and no later unreviewed changes exist.
 - Treat pushing the v* tag as the publication action requiring separate explicit authorization. The current workflow writes latest immediately and may partially publish before a later job fails; decide latest/partial-failure handling in advance.
 - After authorized publication, verify both image manifests/digests, archives/version configuration, release notes and clean-machine install/upgrade. No publication or deployment has been performed by this preparation.
 
-Readiness remains CONDITIONAL pending Q&R, HQ scope/version approval, Windows validation, proven actual prior image artifact availability and publication authorization/control decisions.
+Readiness remains CONDITIONAL pending Q&R, HQ scope/version approval, proven actual prior image artifact availability and publication authorization/control decisions.
 
 ## Q&R follow-up
 
@@ -90,9 +92,9 @@ These archives may contain sensitive build-time material and require restricted 
 
 The pre-upgrade backup must be taken from the actual installation at an approved consistent recovery point, restored into a fresh isolated database, and validated with those actual prior artifacts before migration is authorized. The tested CARD_ISSUED incompatibility still rules out assuming image-only rollback. Preserve both pre-upgrade recovery evidence and any later incident dump; rollback/reconciliation requires explicit recovery-point approval.
 
-## Windows validation limitation and required Q&R procedure
+## Deferred Windows validation procedure — future support only
 
-Preparing host is Darwin with Linux Docker tooling; pwsh is not installed. No Windows/Docker Desktop environment is connected. A Linux PowerShell container would not establish Windows PowerShell 5.1 behavior, Windows filesystem/encoding, Docker Desktop/WSL2 operation or firewall/device networking. No native Windows installer execution is claimed. Windows support remains in scope; this is an outstanding validation gate, not a change to supported platforms.
+Preparing host is Darwin with Linux Docker tooling; pwsh is not installed. No Windows/Docker Desktop environment is connected. A Linux PowerShell container would not establish Windows PowerShell 5.1 behavior, Windows filesystem/encoding, Docker Desktop/WSL2 operation or firewall/device networking. No native Windows installer execution is claimed. HQ/user explicitly deferred Windows support for the current release. The following procedure is retained as future backlog, not a current release gate.
 
 Minimum required Windows test on an isolated supported Windows machine with Docker Desktop Linux containers/WSL2:
 
@@ -103,7 +105,7 @@ Minimum required Windows test on an isolated supported Windows machine with Dock
 5. Exercise start/stop/status, version-specific update, uninstall preserving the volume, and reinstall preserving data. Image rollback does not restore a database; validate the documented fresh-database recovery plan instead. A prior-version test requires verified prior approved images.
 6. Simulate unavailable registry/invalid credentials, occupied port and health timeout. Confirm nonzero failure, preserved data and actionable errors. Clean only labeled test resources. Retain commands, logs, image digests and restore comparisons for Q&R.
 
-Publication remains blocked until Q&R accepts native Windows results or HQ explicitly decides how to handle that gate; this report does not grant a waiver.
+HQ/user removed Windows validation as a current release gate by limiting this release to macOS/Linux. Future Windows support still requires an approved test environment and complete guide; no further Windows implementation is included in this scope decision.
 
 ## Refreshed architecture evidence
 
@@ -115,6 +117,6 @@ windows-installer.yml runs pull-request-triggered native Windows PowerShell 5.1 
 
 Discovered installer fix: failed pg_dump previously left a .sql file containing partial output. Backups now write to a unique partial path and move to the final name only after success, cleaning the partial file on failure. This does not establish database restore correctness or Windows access-control guarantees.
 
-Real Docker Desktop/WSL2 lifecycle, PostgreSQL restore with actual pg_dump output, firewall/device access and recovery against actual deployed artifacts remain separate native Windows gates. Existing-installation data preservation requirements remain unchanged. No runtime image rebuild was repeated for these PowerShell-only changes.
+Real Docker Desktop/WSL2 lifecycle, PostgreSQL restore with actual pg_dump output, firewall/device access and recovery against actual deployed artifacts remain future Windows-support gates, outside the current macOS/Linux release. Existing-installation data preservation requirements remain unchanged. No runtime image rebuild was repeated for these PowerShell-only changes.
 
 Windows CI additionally exposed advanced PowerShell binding consuming Docker -d as -Debug. Invoke-Compose now forwards raw arguments; the contract test asserts the detached flag survives.

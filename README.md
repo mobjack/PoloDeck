@@ -52,13 +52,13 @@ PoloDeck/
 │   ├── postman/   # Postman collection for local testing
 │   └── Dockerfile
 ├── web-app/       # Browser UI (game-day admin, operator views)
-├── deploy/        # Customer Compose bundle and macOS/Linux + Windows installers
+├── deploy/        # Customer Compose bundle; macOS/Linux supported, Windows deferred
 ├── esp32/         # Future ESP32-S3 display-controller firmware (PlatformIO, built in Docker)
 ├── setup/         # Docker Compose + source-build helpers (Postgres, API, web-app)
 │   ├── docker-compose.yml
 │   ├── setup.sh            # Linux/macOS install helper
-│   ├── setup.ps1           # Windows (PowerShell) install helper
-│   ├── SETUP-WINDOWS.md    # Windows setup guide
+│   ├── setup.ps1           # Deferred Windows (PowerShell) helper
+│   ├── SETUP-WINDOWS.md    # Deferred Windows draft guide
 │   ├── SETUP-LINUX-MAC.md  # Linux/macOS setup guide
 │   └── .env.example
 ├── COMMAND_LIST.md   # Game sheet scoring commands (printable reference)
@@ -67,28 +67,24 @@ PoloDeck/
 
 ## Development
 
+Current release supports **macOS and Linux**. Windows installation is deferred and not supported for this release; retained scripts and CI are preparation for future support. See [Windows backlog](docs/releases/windows-deferred.md).
+
 The supported development environment is Docker Compose; no host Node.js or PostgreSQL installation is required.
 
 ```bash
 ./setup/setup.sh
 ```
 
-On Windows PowerShell use `./setup/setup.ps1`. These helpers build the current source, start the development
-Compose stack, and apply migrations.
+The macOS/Linux helper builds the current source, starts the development Compose stack, and applies migrations.
 
 ## Customer installation
 
 Released installer bundles contain a production Compose file that pulls versioned multi-platform images from
-GitHub Container Registry. Customers install Docker first, then run one of two helpers:
+GitHub Container Registry. Supported macOS/Linux customers install Docker first, then run the Bash helper:
 
 ```bash
 # macOS / Linux
 ./deploy/install.sh install
-```
-
-```powershell
-# Windows
-.\deploy\install.ps1 install
 ```
 
 The deployment helper supports `update`, versioned `rollback`, `backup`, `logs`, `status`, and a non-destructive
@@ -98,7 +94,7 @@ The deployment helper supports `update`, versioned `rollback`, `backup`, `logs`,
 
 Everything runs in Docker, so the only prerequisite is a working Docker install. Platform-specific setup guides:
 
-- **Windows:** [`setup/SETUP-WINDOWS.md`](setup/SETUP-WINDOWS.md) (uses `setup/setup.ps1`)
+- **Windows — deferred/unvalidated, not current release support:** [`setup/SETUP-WINDOWS.md`](setup/SETUP-WINDOWS.md) (uses `setup/setup.ps1`)
 - **Linux / macOS:** [`setup/SETUP-LINUX-MAC.md`](setup/SETUP-LINUX-MAC.md) (uses `setup/setup.sh`)
 
 From the repo root, one command creates `setup/.env` (if missing), prompts for LAN binding when your terminal is interactive, starts Postgres + API + web-app, and applies Prisma migrations:
@@ -108,12 +104,7 @@ From the repo root, one command creates `setup/.env` (if missing), prompts for L
 ./setup/setup.sh
 ```
 
-```powershell
-# Windows (PowerShell)
-.\setup\setup.ps1
-```
-
-Other useful commands (Linux/macOS shown; on Windows use `.\setup\setup.ps1 <command>`):
+Other useful commands (Linux/macOS):
 
 ```bash
 ./setup/setup.sh config    # only write/update setup/.env
