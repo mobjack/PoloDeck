@@ -3,7 +3,7 @@ name: Docker CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [stage, prod-deck]
 
 jobs:
   application:

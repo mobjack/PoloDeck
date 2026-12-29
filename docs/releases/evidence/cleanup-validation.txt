@@ -1,0 +1,8 @@
+Revised rehearsal: complete upgrade/backup/restore/rollback rerun PASS.
+Failure injected after successful network creation: exit 71 retained; no matching containers/networks remained.
+Failure injected after successful database container creation: exit 72 retained; no matching containers/networks remained.
+Mocked foreign container/network IDs with mismatched ownership labels: exit 73 retained; no removal attempted.
+No fixed-name cleanup was executed. Docker resources are selected by per-run label and ownership-checked before removal by ID.
+Evidence text normalization removes trailing whitespace and terminal blank lines only; prior recorded values remain unchanged.
+bash -n docs/releases/rehearse.sh: PASS.
+git diff --check origin/stage: PASS.

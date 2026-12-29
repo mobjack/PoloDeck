@@ -1,0 +1,30 @@
+name: Windows installer contract
+on:
+  pull_request:
+    paths:
+      - 'deploy/**'
+      - 'tests/installer/**'
+      - '.github/workflows/windows-installer.yml'
+permissions:
+  contents: read
+jobs:
+  installer:
+    name: Installer contract (${{ matrix.shell }})
+    runs-on: windows-2025
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Windows bundle and mocked installer tests
+        shell: pwsh
+        run: |
+          & '${{ matrix.shell }}' -NoProfile -File ./tests/installer/windows.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Installer contract failed' }
+      - name: Validate real Compose configuration without starting services
+        shell: pwsh
+        run: |
+          docker compose --env-file deploy/.env.example -f deploy/compose.yml config --quiet
+          if ($LASTEXITCODE -ne 0) { throw 'Compose configuration invalid' }

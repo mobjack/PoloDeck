@@ -1,0 +1,106 @@
+Created /private/tmp/polodeck-release-bundle/deploy/.env with a generated database password.
+TEST HARNESS: local images; pull skipped
+ Network pd-release-installer_default Creating
+ Volume pd-release-installer_polodeck-postgres-data Creating
+ Volume pd-release-installer_polodeck-postgres-data Creating
+ Network pd-release-installer_default Creating
+ Volume pd-release-installer_polodeck-postgres-data Created
+ Volume pd-release-installer_polodeck-postgres-data Created
+ Network pd-release-installer_default Created
+ Network pd-release-installer_default Created
+ Container pd-release-installer-postgres-1 Creating
+ Container pd-release-installer-postgres-1 Created
+ Container pd-release-installer-postgres-1 Starting
+ Container pd-release-installer-postgres-1 Started
+ Container pd-release-installer-postgres-1 Running
+ Container pd-release-installer-postgres-1 Waiting
+ Container pd-release-installer-postgres-1 Healthy
+ Container pd-release-installer-polodeck-api-run-99ecc7069f87 Creating
+ Container pd-release-installer-polodeck-api-run-99ecc7069f87 Created
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "polodeck", schema "public" at "postgres:5432"
+
+13 migrations found in prisma/migrations
+
+Applying migration `20260311175610_add_device_model`
+Applying migration `20260311211628_add_game_day_and_timing`
+Applying migration `20260312234544_add_game_timing`
+Applying migration `20260312235240_remove_game_label`
+Applying migration `20260313000000_device_type_timer_remove_other`
+Applying migration `20260424120000_add_shot_clock_reset_undone`
+Applying migration `20260508120000_device_unassigned_game`
+Applying migration `20260524120000_add_active_game_to_game_day`
+Applying migration `20260526120000_add_break_phase`
+Applying migration `20260526140000_add_quarter_ended_event`
+Applying migration `20261023130000_game_day_timeout_rules`
+Applying migration `20261025120000_shot_clock_twenty_reset`
+Applying migration `20261025143000_card_issued`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20260311175610_add_device_model/
+    └─ migration.sql
+  └─ 20260311211628_add_game_day_and_timing/
+    └─ migration.sql
+  └─ 20260312234544_add_game_timing/
+    └─ migration.sql
+  └─ 20260312235240_remove_game_label/
+    └─ migration.sql
+  └─ 20260313000000_device_type_timer_remove_other/
+    └─ migration.sql
+  └─ 20260424120000_add_shot_clock_reset_undone/
+    └─ migration.sql
+  └─ 20260508120000_device_unassigned_game/
+    └─ migration.sql
+  └─ 20260524120000_add_active_game_to_game_day/
+    └─ migration.sql
+  └─ 20260526120000_add_break_phase/
+    └─ migration.sql
+  └─ 20260526140000_add_quarter_ended_event/
+    └─ migration.sql
+  └─ 20261023130000_game_day_timeout_rules/
+    └─ migration.sql
+  └─ 20261025120000_shot_clock_twenty_reset/
+    └─ migration.sql
+  └─ 20261025143000_card_issued/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+npm notice
+npm notice New major version of npm available! 10.8.2 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+ Container pd-release-installer-postgres-1 Running
+ Container pd-release-installer-polodeck-api-1 Creating
+ Container pd-release-installer-polodeck-api-1 Created
+ Container pd-release-installer-web-app-1 Creating
+ Container pd-release-installer-web-app-1 Created
+ Container pd-release-installer-postgres-1 Waiting
+ Container pd-release-installer-postgres-1 Healthy
+ Container pd-release-installer-polodeck-api-1 Starting
+ Container pd-release-installer-polodeck-api-1 Started
+ Container pd-release-installer-polodeck-api-1 Waiting
+ Container pd-release-installer-polodeck-api-1 Healthy
+ Container pd-release-installer-web-app-1 Starting
+ Container pd-release-installer-web-app-1 Started
+PoloDeck is ready at http://localhost:18089
+Backup written to /private/tmp/polodeck-release-bundle/deploy/backups/polodeck-20261228T023940Z.sql
+ Container pd-release-installer-web-app-1 Stopping
+ Container pd-release-installer-web-app-1 Stopped
+ Container pd-release-installer-web-app-1 Removing
+ Container pd-release-installer-web-app-1 Removed
+ Container pd-release-installer-polodeck-api-1 Stopping
+ Container pd-release-installer-polodeck-api-1 Stopped
+ Container pd-release-installer-polodeck-api-1 Removing
+ Container pd-release-installer-polodeck-api-1 Removed
+ Container pd-release-installer-postgres-1 Stopping
+ Container pd-release-installer-postgres-1 Stopped
+ Container pd-release-installer-postgres-1 Removing
+ Container pd-release-installer-postgres-1 Removed
+ Network pd-release-installer_default Removing
+ Network pd-release-installer_default Removed
+Containers removed. Database volume and /private/tmp/polodeck-release-bundle/deploy/.env were preserved.
+ Volume pd-release-installer_polodeck-postgres-data Removing
+ Volume pd-release-installer_polodeck-postgres-data Removed

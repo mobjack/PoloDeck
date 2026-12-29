@@ -1,0 +1,62 @@
+Source archive SHA: 8115e3553e41aa78ba6a76a9e6ee7293c3c96691
+Builds: docker buildx build --no-cache --progress=plain --platform linux/<arch> --load -t polodeck-evidence-<app>:<arch> -f <Dockerfile> <context>
+API: Dockerfile=api/Dockerfile context=api; web: Dockerfile=web-app/Dockerfile context=.
+No push/export to registry. Local image ID is the config digest; exported manifest digest is recorded separately.
+
+## api linux/amd64
+Image: polodeck-evidence-api:amd64
+Source: 8115e3553e41aa78ba6a76a9e6ee7293c3c96691
+Local config/image identity: sha256:3ade23e21d966aa101d2a7ecd5305112bc400e5a7389875edd190d648e940538 linux/amd64
+Exported image manifest digest: sha256:9eaeb6d96628de0a84eaa19195187a107cd9a54b2ea1f3cfadbf9b9b0506742f
+Build command exit: 0 (four-build driver completed successfully)
+#11 11.04 found 0 vulnerabilities
+#11 11.95 found 0 vulnerabilities
+#11 16.51 # tests 17
+#11 16.51 # pass 17
+#11 16.51 # fail 0
+#11 22.51 found 0 vulnerabilities
+Full retained log: architecture-builds/api-amd64.log
+
+## api linux/arm64
+Image: polodeck-evidence-api:arm64
+Source: 8115e3553e41aa78ba6a76a9e6ee7293c3c96691
+Local config/image identity: sha256:75f768edbff3e2e61ef0efc118e50b847e022519d4b74ecd01f5a670b34adac6 linux/arm64
+Exported image manifest digest: sha256:1f168455159383a9dfc1efbecdd12bbfaaba69914d06f7bb715049093f322f1a
+Build command exit: 0 (four-build driver completed successfully)
+#11 8.500 found 0 vulnerabilities
+#11 8.853 found 0 vulnerabilities
+#11 9.970 # tests 17
+#11 9.971 # pass 17
+#11 9.971 # fail 0
+#11 12.22 found 0 vulnerabilities
+Full retained log: architecture-builds/api-arm64.log
+
+## web linux/amd64
+Image: polodeck-evidence-web:amd64
+Source: 8115e3553e41aa78ba6a76a9e6ee7293c3c96691
+Local config/image identity: sha256:a421f58d56f9873f2de1f0a81c57ce2c493b21632fa11430faa98df7a7c79216 linux/amd64
+Exported image manifest digest: sha256:0a590d873c7d4637abb87b3ede51b0d46d628e391419e308b82aa34411f0eb04
+Build command exit: 0 (four-build driver completed successfully)
+#10 4.323 found 0 vulnerabilities
+#15 1.219 found 0 vulnerabilities
+#15 3.392 # tests 32
+#15 3.392 # pass 32
+#15 3.392 # fail 0
+#15 3.845 > eslint .
+#15 21.59 ✓ built in 2.87s
+Full retained log: architecture-builds/web-amd64.log
+
+## web linux/arm64
+Image: polodeck-evidence-web:arm64
+Source: 8115e3553e41aa78ba6a76a9e6ee7293c3c96691
+Local config/image identity: sha256:cc1e894c0c91a6f944190c64d06c0492e5c34136b4c65c424898c29a0cb8309b linux/arm64
+Exported image manifest digest: sha256:2bcebd4e2e661d0d6a77cfc6c6cf54bbdc3bd30fb40b89e73fdfeff3afab049b
+Build command exit: 0 (four-build driver completed successfully)
+#10 2.153 found 0 vulnerabilities
+#15 0.504 found 0 vulnerabilities
+#15 0.860 # tests 32
+#15 0.860 # pass 32
+#15 0.860 # fail 0
+#15 0.923 > eslint .
+#15 7.853 ✓ built in 1.45s
+Full retained log: architecture-builds/web-arm64.log

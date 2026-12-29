@@ -1,0 +1,4 @@
+ timeoutPreset | fullTimeoutsRegulation | shortTimeouts | shotClockTwentyReset
+---------------+------------------------+---------------+----------------------
+ CUSTOM        |                      2 |             1 | f
+(1 row)

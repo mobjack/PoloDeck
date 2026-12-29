@@ -1,0 +1,75 @@
+286372a Merge pull request #96 from mobjack/fix/development-dependency-audit
+6504201 fix: remediate development dependency vulnerabilities
+82cb8e5 Merge pull request #94 from mobjack/90-score-goals-at-score-time
+d4d0e8c fix(web): update production dependencies to pass audit
+b52c679 fix(api): update production dependencies to pass audit
+2700ce4 Add game day and game deletion
+58d0274 Show each player's goals on the matrix as soon as they are entered.
+4b90ebb Merge pull request #93 from mobjack/68-yellow-red-cards
+7e26f7e Record yellow and red cards, and add a scoring-command cheat sheet.
+7b1669f Merge pull request #92 from mobjack/81-20-sec-shot-reset
+4fea983 Add a 20-second shot clock reset when a game day uses it.
+6cfd0fc Merge pull request #91 from mobjack/84-move-exclusions-to-main-matrix
+18abd17 Show exclusions and penalties on each player's scoring row.
+7739076 Merge pull request #89 from mobjack/85-remove-raspberry-pi
+bbaab23 Upgrade zod so the API image passes the high-severity audit.
+ff70e2b Describe physical shot clocks and scoreboards as a future ESP32 release.
+f476882 Merge pull request #88 from mobjack/83-configurable-timeout-rules
+aa533de Add configurable timeout rules for each game day.
+a1c03a4 Merge pull request #87 from mobjack/67-no-new-entries-for-rolled-players
+8afd8a4 Block new entries for players rolled on three fouls.
+M	COMMAND_LIST.md
+M	README.md
+M	api/Dockerfile
+M	api/README.md
+M	api/package-lock.json
+M	api/package.json
+A	api/prisma/migrations/20261023130000_game_day_timeout_rules/migration.sql
+A	api/prisma/migrations/20261025120000_shot_clock_twenty_reset/migration.sql
+A	api/prisma/migrations/20261025143000_card_issued/migration.sql
+M	api/prisma/schema.prisma
+A	api/src/lib/cards.test.ts
+A	api/src/lib/cards.ts
+M	api/src/lib/prisma.ts
+A	api/src/lib/rolledPlayer.test.ts
+A	api/src/lib/rolledPlayer.ts
+A	api/src/lib/shotClockReset.test.ts
+A	api/src/lib/shotClockReset.ts
+A	api/src/lib/timeoutRules.test.ts
+A	api/src/lib/timeoutRules.ts
+M	api/src/routes/games.ts
+M	api/src/schemas/game.schemas.ts
+M	api/src/services/game.service.ts
+M	api/src/services/gameEventRerun.ts
+M	esp32/README.md
+M	setup/.env.example
+M	setup/SETUP-LINUX-MAC.md
+M	setup/SETUP-WINDOWS.md
+M	setup/docker-compose.yml
+M	web-app/Dockerfile
+M	web-app/README.md
+M	web-app/package-lock.json
+M	web-app/src/App.css
+M	web-app/src/App.tsx
+M	web-app/src/api/client.ts
+A	web-app/src/components/CardMarks.tsx
+A	web-app/src/components/TimeoutRulesFields.tsx
+A	web-app/src/lib/cards.test.ts
+A	web-app/src/lib/cards.ts
+M	web-app/src/lib/scoresheetData.test.ts
+M	web-app/src/lib/scoresheetData.ts
+A	web-app/src/lib/timeoutRules.test.ts
+A	web-app/src/lib/timeoutRules.ts
+A	web-app/src/pages/CommandSheet.tsx
+M	web-app/src/pages/EditGameDay.tsx
+M	web-app/src/pages/GameDayDetail.tsx
+M	web-app/src/pages/GameDayShell.tsx
+M	web-app/src/pages/GameSheet.tsx
+M	web-app/src/pages/KioskHome.tsx
+M	web-app/src/pages/KiosksAdmin.tsx
+M	web-app/src/pages/NewGameDay.tsx
+M	web-app/src/pages/Scoresheet.tsx
+M	web-app/src/pages/ShotClockSimulator.tsx
+M	web-app/src/pages/TimerController.tsx
+M	web-app/src/scoresheet.css
+M	web-app/src/types/gameDay.ts

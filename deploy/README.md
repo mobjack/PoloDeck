@@ -3,16 +3,13 @@
 This is the customer-facing installation path. It pulls versioned Linux containers and does not install Node.js,
 PostgreSQL, or application dependencies on the host.
 
-Prerequisite: Docker Desktop on Windows/macOS, or Docker Engine plus the Compose plugin on Linux.
+**Current release support: macOS and Linux only.** Prerequisite: Docker Desktop on macOS, or Docker Engine plus the Compose plugin on Linux.
+
+Windows scripts may be included in both ZIP and tar.gz bundles for future development; inclusion is not a Windows support claim. Windows installation remains deferred pending a dedicated test environment and complete guide. See [Windows backlog](../docs/releases/windows-deferred.md).
 
 ```bash
 # macOS / Linux
 ./deploy/install.sh install
-```
-
-```powershell
-# Windows PowerShell
-.\deploy\install.ps1 install
 ```
 
 The installers generate `deploy/.env`, pull the selected images, apply database migrations, and expose the UI on
@@ -27,4 +24,4 @@ Use a release number to pin, upgrade, or roll back:
 ./deploy/install.sh backup
 ```
 
-The PowerShell helper supports the same commands and positional version argument.
+The retained PowerShell helper and its mocked regression CI are experimental; do not use them as a supported installation path for this release.
