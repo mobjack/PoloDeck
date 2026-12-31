@@ -52,18 +52,20 @@ env_value() {
 # Generate 114 bits of entropy encoded as 19 URL-safe Base64 characters.
 # The final 20th character is discarded; no pipeline can mask an RNG failure.
 create_env_with_password() {
-  local password tmp line found=0
-  # An initialized Postgres volume keeps its original password. If its .env
-  # is missing, require recovery rather than generating unusable credentials.
-  if command -v docker >/dev/null 2>&1 &&
-    docker volume inspect "${COMPOSE_PROJECT_NAME:-polodeck}_polodeck-postgres-data" >/dev/null 2>&1; then
-    echo "error: existing PostgreSQL data volume found; restore the matching ${ENV_FILE} from backup before proceeding." >&2
+  local password tmp line found=0 volumes volume
+  # An initialized Postgres volume keeps its original password. Do not
+  # generate credentials until a successful Docker query confirms that
+  # the expected volume is absent. A daemon/query error is not absence.
+  if ! volumes="$(docker volume ls --format '{{.Name}}' 2>/dev/null)"; then
+    echo "error: cannot verify PostgreSQL data volume; start Docker and retry. No environment file was created." >&2
     return 1
   fi
-  if [[ "${POSTGRES_PASSWORD+x}" ]]; then
-    echo "error: unset POSTGRES_PASSWORD in the shell before creating ${ENV_FILE}; the installer saves its own generated password." >&2
-    return 1
-  fi
+  while IFS= read -r volume; do
+    if [[ "${volume}" == "${COMPOSE_PROJECT_NAME:-polodeck}_polodeck-postgres-data" ]]; then
+      echo "error: existing PostgreSQL data volume found; restore the matching ${ENV_FILE} from backup before proceeding." >&2
+      return 1
+    fi
+  done <<<"${volumes}"
   if ! command -v openssl >/dev/null 2>&1; then
     echo "error: OpenSSL is required to generate the database password; install openssl and retry." >&2
     return 1
@@ -154,6 +156,18 @@ backup_database() {
 }
 
 cmd="${1:-install}"
+# The shell environment takes precedence over .env in Compose. Refuse an
+# exported password on every operational command, even on existing installs.
+# Otherwise the container configuration could disagree with saved credentials.
+case "${cmd}" in
+  -h | --help | help) ;;
+  *)
+    if [[ "${POSTGRES_PASSWORD+x}" ]]; then
+      echo "error: unset POSTGRES_PASSWORD in the shell; PoloDeck uses the password saved in ${ENV_FILE}." >&2
+      exit 1
+    fi
+    ;;
+esac
 case "${cmd}" in
   install)
     require_docker

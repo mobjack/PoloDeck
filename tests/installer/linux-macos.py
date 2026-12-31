@@ -121,7 +121,7 @@ def test_deploy(temp):
         shutil.copyfile(ROOT / "deploy" / path, deploy / path)
     mocks = Path(temp) / "deploy-mocks"
     mocks.mkdir()
-    executable(mocks / "docker", 'case "$1 $2" in "volume inspect") exit "${MOCK_VOLUME_RESULT:-1}";; esac\nexit 0')
+    executable(mocks / "docker", 'case "$1 $2" in "volume ls") [ "${MOCK_VOLUME_QUERY_FAIL:-0}" = 0 ] || exit 1; printf "%s\\n" "${MOCK_VOLUME_LIST:-}";; esac\nexit 0')
     executable(mocks / "curl", "exit 0")
     env = dict(ENV, PATH=f"{mocks}:{ENV['PATH']}")
     env_file = deploy / ".env"
@@ -145,7 +145,9 @@ def test_deploy(temp):
         assert env_file.read_bytes() == original.replace(b"POLODECK_VERSION=latest", b"POLODECK_VERSION=0.2.0")
         assert generated_password(env_file) == password
         env_file.unlink()
-    assert "restore" in invoke("install", expected=1, extra_env={"MOCK_VOLUME_RESULT": "0"})
+    assert "restore" in invoke("install", expected=1, extra_env={"MOCK_VOLUME_LIST": ENV["COMPOSE_PROJECT_NAME"] + "_polodeck-postgres-data"})
+    assert not env_file.exists()
+    assert "cannot verify PostgreSQL data volume" in invoke("install", expected=1, extra_env={"MOCK_VOLUME_QUERY_FAIL": "1"})
     assert not env_file.exists()
     executable(mocks / "openssl", "exit 1")
     assert "generation failed" in invoke("install", expected=1)
@@ -158,6 +160,12 @@ def test_deploy(temp):
     env_file.write_text(legacy)
     invoke("install")
     assert env_file.read_text() == legacy
+    # No lifecycle command can let the host password override the saved one.
+    for override in ("external", ""):
+        for args in [("install",), ("start",), ("update", "v0.3.0"), ("rollback", "v0.1.0"), ("stop",), ("status",), ("logs",), ("backup",), ("uninstall",)]:
+            output = invoke(*args, expected=1, extra_env={"POSTGRES_PASSWORD": override})
+            assert "unset POSTGRES_PASSWORD" in output
+            assert env_file.read_text() == legacy
 
 
 def main():
@@ -240,9 +248,11 @@ def main():
         env_file.unlink()
         mocks = Path(temp) / "setup-mocks"
         mocks.mkdir()
-        executable(mocks / "docker", 'exit "${MOCK_VOLUME_RESULT:-1}"')
+        executable(mocks / "docker", 'case "$1 $2" in "volume ls") [ "${MOCK_VOLUME_QUERY_FAIL:-0}" = 0 ] || exit 1; printf "%s\\n" "${MOCK_VOLUME_LIST:-}";; esac\nexit 0')
         mock_env = {"PATH": f"{mocks}:{ENV['PATH']}"}
-        assert "restore" in run(setup, "config", expected=1, extra_env=dict(mock_env, MOCK_VOLUME_RESULT="0"))
+        assert "restore" in run(setup, "config", expected=1, extra_env=dict(mock_env, MOCK_VOLUME_LIST=ENV["COMPOSE_PROJECT_NAME"] + "_polodeck-postgres-data"))
+        assert not env_file.exists()
+        assert "cannot verify PostgreSQL data volume" in run(setup, "config", expected=1, extra_env=dict(mock_env, MOCK_VOLUME_QUERY_FAIL="1"))
         assert not env_file.exists()
         assert "unset POSTGRES_PASSWORD" in run(setup, "config", expected=1, extra_env=dict(mock_env, POSTGRES_PASSWORD="external"))
         assert not env_file.exists()
@@ -255,6 +265,15 @@ def main():
         env_file.write_text(custom)
         run(setup, "config", override="0.0.0.0", extra_env=mock_env)
         assert env_file.read_text() == custom
+        # Existing environments can be configured without regenerating the secret,
+        # but cannot allow host environment values to take precedence over the file.
+        run(setup, "config", override="0.0.0.0", extra_env=dict(mock_env, MOCK_VOLUME_QUERY_FAIL="1"))
+        assert env_file.read_text() == custom
+        for override in ("external", ""):
+            for command in ("config", "install", "start", "restart", "update", "up", "stop", "down", "migrate", "build", "logs", "restart-api"):
+                output = run(setup, command, expected=1, extra_env=dict(mock_env, POSTGRES_PASSWORD=override))
+                assert "unset POSTGRES_PASSWORD" in output
+                assert env_file.read_text() == custom
         test_deploy(temp)
 
     print("Linux/macOS installer regression tests passed (Compose config + mocked deploy only; no services started).")

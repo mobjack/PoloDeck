@@ -16,7 +16,7 @@ The Bash installer creates `deploy/.env` with a cryptographically random, 19-cha
 port 8080. The PostgreSQL port is not published to the host. Data lives in the named Docker volume
 `polodeck_polodeck-postgres-data` and is preserved by the normal uninstall command.
 
-The saved credential is used by both PostgreSQL and the API, never printed, and preserved across install, update, and rollback. Back up `deploy/.env` securely alongside database backups; do not delete it or replace the password while retaining the old database volume. If the installer detects that the volume exists but `.env` is missing, restore the matching backup before continuing. Do not export `POSTGRES_PASSWORD` in your shell when using the installer.
+The saved credential is used by both PostgreSQL and the API, never printed, and preserved across install, update, and rollback. Back up `deploy/.env` securely alongside database backups; do not delete it or replace the password while retaining the old database volume. If the installer detects that the volume exists but `.env` is missing, restore the matching backup before continuing. The installer refuses to create a new file when Docker cannot confirm that the expected volume is absent. All operational installer commands reject an exported `POSTGRES_PASSWORD` (even an empty one) to prevent Compose overriding the saved password. Run `unset POSTGRES_PASSWORD` before retrying.
 
 Use a release number to pin, upgrade, or roll back:
 
