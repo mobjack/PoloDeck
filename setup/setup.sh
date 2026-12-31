@@ -39,20 +39,41 @@ EOF
 
 upsert_env() {
   local key="$1" val="$2" file="$3"
-  local tmp found=0
-  tmp="$(mktemp)"
+  local tmp found=0 repair_bind=0 line local_line lan_line blank_line old_bind
+  if [[ "${val}" == *$'\n'* || "${val}" == *$'\r'* ]]; then
+    echo "error: ${key} must be a single-line value" >&2
+    return 1
+  fi
+  tmp="$(mktemp "${file}.XXXXXX")"
   if [[ -f "$file" ]]; then
     while IFS= read -r line || [[ -n "${line}" ]]; do
-      if [[ "${line}" =~ ^${key}= ]]; then
-        echo "${key}=${val}" >>"${tmp}"
+      if [[ "${line}" == "${key}="* ]]; then
+        printf '%s=%s\n' "${key}" "${val}" >>"${tmp}"
         found=1
+        repair_bind=0
+        [[ "${key}" != "POLODECK_BIND_ADDRESS" ]] || repair_bind=1
+      elif [[ "${repair_bind}" -eq 1 && "${line}" == "Bind address for API (:3000) and web-app (:8080) on this machine." ]]; then
+        # Old setup.sh versions wrote this exact five-line menu directly after
+        # the bind assignment; remove only complete, consecutive copies.
+        if ! {
+          IFS= read -r local_line && [[ "${local_line}" == "  127.0.0.1 — localhost only (default)" ]] &&
+          IFS= read -r lan_line && [[ "${lan_line}" == "  0.0.0.0   — all interfaces (operator devices / ESP32-S3 displays on your pool LAN)" ]] &&
+          IFS= read -r blank_line && [[ -z "${blank_line}" ]] &&
+          IFS= read -r old_bind && [[ "${old_bind}" == "127.0.0.1" || "${old_bind}" == "0.0.0.0" ]]
+        }; then
+          rm -f "${tmp}"
+          echo "error: incomplete bind prompt text in ${file}; original file unchanged." >&2
+          echo "Back up the file and remove the stray prompt lines manually, preserving your settings." >&2
+          return 1
+        fi
       else
+        repair_bind=0
         printf '%s\n' "${line}" >>"${tmp}"
       fi
     done <"${file}"
   fi
   if [[ "${found}" -eq 0 ]]; then
-    echo "${key}=${val}" >>"${tmp}"
+    printf '%s=%s\n' "${key}" "${val}" >>"${tmp}"
   fi
   mv "${tmp}" "${file}"
 }
@@ -83,22 +104,26 @@ setup_can_prompt() {
 }
 
 prompt_bind() {
-  local bind_default="127.0.0.1"
-  if ! setup_can_prompt; then
-    echo "${POLODECK_BIND_ADDRESS:-${bind_default}}"
+  local bind_default="127.0.0.1" LAN=""
+  if [[ -n "${POLODECK_BIND_ADDRESS:-}" ]] || ! setup_can_prompt; then
+    printf '%s\n' "${POLODECK_BIND_ADDRESS:-${bind_default}}"
     return
   fi
-  echo ""
-  echo "Bind address for API (:3000) and web-app (:8080) on this machine."
-  echo "  127.0.0.1 — localhost only (default)"
-  echo "  0.0.0.0   — all interfaces (operator devices / ESP32-S3 displays on your pool LAN)"
-  echo ""
-  read_console -r -p "Use LAN binding (0.0.0.0)? [y/N] " LAN
-  if [[ "${LAN,,}" == "y" || "${LAN,,}" == "yes" ]]; then
-    echo "0.0.0.0"
-  else
-    echo "${bind_default}"
+  {
+    echo ""
+    echo "Bind address for API (:3000) and web-app (:8080) on this machine."
+    echo "  127.0.0.1 — localhost only (default)"
+    echo "  0.0.0.0   — all interfaces (operator devices / ESP32-S3 displays on your pool LAN)"
+    echo ""
+  } >&2
+  if ! read_console -p "Use LAN binding (0.0.0.0)? [y/N] " LAN; then
+    echo "error: unable to read LAN binding choice" >&2
+    return 1
   fi
+  case "${LAN}" in
+    [yY]|[yY][eE][sS]) printf '%s\n' "0.0.0.0" ;;
+    *) printf '%s\n' "${bind_default}" ;;
+  esac
 }
 
 configure_env_interactive() {
@@ -161,17 +186,7 @@ cmd_update() {
 }
 
 cmd_install() {
-  ensure_env_file
-  if setup_can_prompt; then
-    local bind
-    bind="$(prompt_bind)"
-    upsert_env "POLODECK_BIND_ADDRESS" "${bind}" "${ENV_FILE}"
-    echo "Wrote POLODECK_BIND_ADDRESS to ${ENV_FILE}"
-  else
-    local bind="${POLODECK_BIND_ADDRESS:-127.0.0.1}"
-    upsert_env "POLODECK_BIND_ADDRESS" "${bind}" "${ENV_FILE}"
-    echo "Non-interactive: POLODECK_BIND_ADDRESS=${bind} (set env to override)"
-  fi
+  configure_env_interactive
 
   if [[ "${POLODECK_SETUP_SKIP_START:-}" == "1" ]]; then
     echo "POLODECK_SETUP_SKIP_START=1 — not starting containers."

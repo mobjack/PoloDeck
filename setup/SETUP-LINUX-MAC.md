@@ -132,6 +132,25 @@ Example:
 POLODECK_BIND_ADDRESS=0.0.0.0 ./setup/setup.sh install
 ```
 
+### Recovering a malformed environment file from an older setup script
+
+If a previous run inserted the bind-address menu into `setup/.env`, the corrected
+installer removes exact copies of the old menu immediately following the
+`POLODECK_BIND_ADDRESS` assignment, while retaining other settings. Back up your
+existing environment file first, then run `./setup/setup.sh config` and choose your
+bind address. Validate without starting containers:
+
+```bash
+docker compose -f setup/docker-compose.yml --project-directory setup config --quiet
+```
+
+If setup reports an incomplete menu, it leaves the file unchanged. Make a separate
+backup with a unique filename, edit `setup/.env` to remove only the stray explanatory
+menu and standalone address lines, and leave a single `POLODECK_BIND_ADDRESS=0.0.0.0`
+(LAN) or `POLODECK_BIND_ADDRESS=127.0.0.1` (localhost) assignment. Keep database
+credentials and other configuration intact. Run `config` and the validation command
+again before running the installer. Do not delete or reset the database volume.
+
 ## LAN access
 
 By default the published ports bind to `127.0.0.1` (localhost only). To let operator devices reach the stack, choose LAN binding when prompted, or set `POLODECK_BIND_ADDRESS=0.0.0.0` in `setup/.env`. Physical shot clocks and scoreboards will be available in a future release and will use the same binding.
