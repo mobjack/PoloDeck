@@ -12,10 +12,10 @@ usage() {
   cat <<'EOF'
 PoloDeck setup (Docker)
 
-  ./setup/setup.sh              First-time: copy .env from example, prompt for LAN bind, start stack + migrations
+  ./setup/setup.sh              First-time: create .env with a random database password, prompt for LAN bind, start stack + migrations
   ./setup/setup.sh install      Same as no args (non-interactive if no usable console)
   ./setup/setup.sh config       Only create/update .env (interactive when console available)
-  ./setup/setup.sh start        Start existing containers (uses existing .env or copies example)
+  ./setup/setup.sh start        Start existing containers (uses existing .env or creates one)
   ./setup/setup.sh stop         Stop containers without removing them
   ./setup/setup.sh restart      Restart all containers
   ./setup/setup.sh migrate      Run prisma migrate deploy in the API container
@@ -78,14 +78,65 @@ upsert_env() {
   mv "${tmp}" "${file}"
 }
 
+# Generate 114 bits of entropy encoded as 19 URL-safe Base64 characters.
+# The final 20th character is discarded; no pipeline can mask an RNG failure.
+create_env_with_password() {
+  local password tmp line found=0
+  # An initialized Postgres volume keeps its original password. If its .env
+  # is missing, require recovery rather than generating unusable credentials.
+  if command -v docker >/dev/null 2>&1 &&
+    docker volume inspect "${COMPOSE_PROJECT_NAME:-deckserver}_polodeck-postgres-data" >/dev/null 2>&1; then
+    echo "error: existing PostgreSQL data volume found; restore the matching ${ENV_FILE} from backup before proceeding." >&2
+    return 1
+  fi
+  if [[ "${POSTGRES_PASSWORD+x}" ]]; then
+    echo "error: unset POSTGRES_PASSWORD in the shell before creating ${ENV_FILE}; the installer saves its own generated password." >&2
+    return 1
+  fi
+  if ! command -v openssl >/dev/null 2>&1; then
+    echo "error: OpenSSL is required to generate the database password; install openssl and retry." >&2
+    return 1
+  fi
+  if ! password="$(openssl rand -base64 15)" || ! [[ "${password}" =~ ^[A-Za-z0-9+/]{20}$ ]]; then
+    echo "error: secure database password generation failed; no environment file was created." >&2
+    return 1
+  fi
+  password="${password//+/-}"
+  password="${password//\//_}"
+  password="${password:0:19}"
+
+  # mktemp creates a private (0600) file. Populate it before publishing .env;
+  # never copy the template password or expose the generated secret in argv.
+  tmp="$(mktemp "${ENV_FILE}.XXXXXX")" || return 1
+  while IFS= read -r line || [[ -n "${line}" ]]; do
+    if [[ "${line}" == POSTGRES_PASSWORD=* ]]; then
+      line="POSTGRES_PASSWORD=${password}"
+      found=1
+    fi
+    printf '%s\n' "${line}" >>"${tmp}" || { rm -f "${tmp}"; return 1; }
+  done <"${ENV_EXAMPLE}"
+  if [[ "${found}" -eq 0 ]]; then
+    rm -f "${tmp}"
+    echo "error: missing POSTGRES_PASSWORD in ${ENV_EXAMPLE}" >&2
+    return 1
+  fi
+  # Publish without overwriting a file created concurrently by another installer.
+  if ! ln "${tmp}" "${ENV_FILE}"; then
+    rm -f "${tmp}"
+    echo "error: could not create ${ENV_FILE}; existing configuration was not overwritten." >&2
+    return 1
+  fi
+  rm -f "${tmp}"
+}
+
 ensure_env_file() {
   if [[ ! -f "${ENV_EXAMPLE}" ]]; then
     echo "error: missing ${ENV_EXAMPLE}" >&2
     exit 1
   fi
   if [[ ! -f "${ENV_FILE}" ]]; then
-    cp "${ENV_EXAMPLE}" "${ENV_FILE}"
-    echo "Created ${ENV_FILE} from .env.example"
+    create_env_with_password
+    echo "Created ${ENV_FILE} with a generated database password."
   fi
 }
 
