@@ -12,6 +12,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Test Linux/macOS installer configuration
+        run: |
+          bash -n setup/setup.sh
+          python3 tests/installer/linux-macos.py
+
       - name: Build application images
         run: docker compose -f setup/docker-compose.yml --project-directory setup build
 
