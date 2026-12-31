@@ -15,7 +15,10 @@ jobs:
       - name: Test Linux/macOS installer configuration
         run: |
           bash -n setup/setup.sh
+          bash -n deploy/install.sh
           python3 tests/installer/linux-macos.py
+          # Exercise the generated password throughout the real Compose lifecycle.
+          ./setup/setup.sh config
 
       - name: Build application images
         run: docker compose -f setup/docker-compose.yml --project-directory setup build

@@ -69,7 +69,7 @@ PoloDeck/
 
 Current release supports **macOS and Linux**. Windows installation is deferred and not supported for this release; retained scripts and CI are preparation for future support. See [Windows backlog](docs/releases/windows-deferred.md).
 
-The supported development environment is Docker Compose; no host Node.js or PostgreSQL installation is required.
+The supported development environment is Docker Compose; no host Node.js or PostgreSQL installation is required. The Bash installer also requires OpenSSL to generate the first database password.
 
 ```bash
 ./setup/setup.sh
@@ -80,7 +80,7 @@ The macOS/Linux helper builds the current source, starts the development Compose
 ## Customer installation
 
 Released installer bundles contain a production Compose file that pulls versioned multi-platform images from
-GitHub Container Registry. Supported macOS/Linux customers install Docker first, then run the Bash helper:
+GitHub Container Registry. Supported macOS/Linux customers install Docker and ensure OpenSSL is available first, then run the Bash helper:
 
 ```bash
 # macOS / Linux
@@ -92,12 +92,12 @@ The deployment helper supports `update`, versioned `rollback`, `backup`, `logs`,
 
 ## Docker development stack
 
-Everything runs in Docker, so the only prerequisite is a working Docker install. Platform-specific setup guides:
+Everything runs in Docker; the Bash setup helper additionally requires OpenSSL for first-time configuration. Platform-specific setup guides:
 
 - **Windows — deferred/unvalidated, not current release support:** [`setup/SETUP-WINDOWS.md`](setup/SETUP-WINDOWS.md) (uses `setup/setup.ps1`)
 - **Linux / macOS:** [`setup/SETUP-LINUX-MAC.md`](setup/SETUP-LINUX-MAC.md) (uses `setup/setup.sh`)
 
-From the repo root, one command creates `setup/.env` (if missing), prompts for LAN binding when your terminal is interactive, starts Postgres + API + web-app, and applies Prisma migrations:
+From the repo root, one command creates `setup/.env` with a random 19-character database password (if missing), prompts for LAN binding when your terminal is interactive, starts Postgres + API + web-app, and applies Prisma migrations:
 
 ```bash
 # Linux / macOS
@@ -120,9 +120,10 @@ Use `restart` first when the Docker services become unresponsive. The `update` c
 fast-forward-only Git pull, rebuilds the images with current base images, recreates the stack, and
 applies database migrations. Neither command deletes the PostgreSQL data volume.
 
-Manual compose (equivalent to what the scripts use):
+Manual Compose (generate the environment file first on fresh installations; keep the file for existing databases):
 
 ```bash
+./setup/setup.sh config
 cd setup && docker compose up -d --build
 ```
 

@@ -11,6 +11,7 @@ PoloDeck runs entirely in Docker. Whatever Docker supports on your machine is wh
   - Download: <https://www.docker.com/products/docker-desktop/>
   - Start Docker Desktop and wait until it reports the engine is running.
 - **Bash** (default on both platforms).
+- **OpenSSL** (`openssl` on your PATH, used only when creating a new `.env`). On Linux, install your distribution’s `openssl` package if needed.
 
 Verify Docker is ready:
 
@@ -31,10 +32,12 @@ From the repository root:
 
 This first-time install will:
 
-1. Create `setup/.env` from `setup/.env.example` if it does not exist.
+1. Create `setup/.env` from `setup/.env.example` if it does not exist, with a cryptographically random, 19-character database password and private file permissions (mode `600`).
 2. Prompt whether to bind the ports to your LAN (`0.0.0.0`) or localhost only (`127.0.0.1`). See [Choosing the bind address](#choosing-the-bind-address) below for how to answer.
 3. Build and start Postgres, the API, and the web app.
 4. Apply the database migrations.
+
+The generated database password is used by both PostgreSQL and the API, is not printed, and is preserved on subsequent runs. Back up `setup/.env` securely alongside your database backups. Do **not** delete it or overwrite its password to upgrade an existing database: PostgreSQL retains the original credential in its data volume. If it is missing and the installer detects the existing volume, it stops and requests the matching `.env` backup. Creating a new environment file (even with `config` or skip-start) requires Docker to be reachable so the installer can verify the expected Compose project’s volume is absent. If that query fails, no environment file is created. Always restore the original credentials before starting an existing database. All operational installer commands reject an exported `POSTGRES_PASSWORD` (even an empty one), because Compose would otherwise override the saved credential. Run `unset POSTGRES_PASSWORD` and retry.
 
 ### Choosing the bind address
 
@@ -84,7 +87,7 @@ Run any of these from the repository root:
 
 | Command | Description |
 | --- | --- |
-| `./setup/setup.sh` | First-time install: copy `.env`, prompt for LAN bind, start the stack, run migrations |
+| `./setup/setup.sh` | First-time install: create `.env` with a random database password, prompt for LAN bind, start the stack, run migrations |
 | `./setup/setup.sh install` | Same as no args (non-interactive if no usable console) |
 | `./setup/setup.sh config` | Only create/update `setup/.env` |
 | `./setup/setup.sh start` | Start the stack; creates missing containers without forcing a rebuild |
@@ -161,9 +164,10 @@ The web-app nginx container proxies `/api/`, `/socket.io/`, and `/health` to the
 
 ## Manual Docker Compose (optional)
 
-The script just wraps Docker Compose. You can run it directly:
+Before using Docker Compose directly on a fresh installation, generate `.env` with the installer’s `config` command. Compose requires a configured password:
 
 ```bash
+./setup/setup.sh config
 cd setup && docker compose up -d --build
 ```
 
