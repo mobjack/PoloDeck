@@ -15,9 +15,10 @@ PoloDeck Docker installer
   ./deploy/install.sh update [VERSION]    Pull and start latest or a specific version
   ./deploy/install.sh rollback VERSION    Return to a previously published version
   ./deploy/install.sh start|stop|status   Manage the stack
+  ./deploy/install.sh down                Remove containers; keep data and configuration
   ./deploy/install.sh logs                Follow application logs
-  ./deploy/install.sh backup              Create a PostgreSQL dump under deploy/backups
-  ./deploy/install.sh uninstall           Stop containers; preserve the database volume
+  ./deploy/install.sh backup              Create a verified local .set archive (see backup.sh --help)
+  ./deploy/install.sh uninstall           Interactively remove installation and data (see uninstall.sh)
 
 Docker Desktop/Engine, Docker Compose, and OpenSSL are prerequisites.
 EOF
@@ -142,19 +143,6 @@ deploy_version() {
   wait_for_health
 }
 
-backup_database() {
-  local backup_dir file db_user db_name
-  ensure_env
-  backup_dir="${DEPLOY_DIR}/backups"
-  mkdir -p "${backup_dir}"
-  file="${backup_dir}/polodeck-$(date -u +%Y%m%dT%H%M%SZ).sql"
-  db_user="$(env_value POSTGRES_USER)"
-  db_name="$(env_value POSTGRES_DB)"
-  "${COMPOSE[@]}" exec -T postgres pg_dump -U "${db_user}" "${db_name}" >"${file}"
-  chmod 600 "${file}"
-  echo "Backup written to ${file}"
-}
-
 cmd="${1:-install}"
 # The shell environment takes precedence over .env in Compose. Refuse an
 # exported password on every operational command, even on existing installs.
@@ -166,6 +154,16 @@ case "${cmd}" in
       echo "error: unset POSTGRES_PASSWORD in the shell; PoloDeck uses the password saved in ${ENV_FILE}." >&2
       exit 1
     fi
+    ;;
+esac
+case "${cmd}" in
+  install|update|rollback|start|stop|down)
+    RECOVERY_LOCK="${DEPLOY_DIR}/.recovery.lock"
+    if ! mkdir -m 700 "${RECOVERY_LOCK}"; then
+      echo "error: another PoloDeck maintenance or recovery operation is active." >&2
+      exit 1
+    fi
+    trap 'rmdir "${RECOVERY_LOCK}"' EXIT
     ;;
 esac
 case "${cmd}" in
@@ -189,17 +187,19 @@ case "${cmd}" in
     require_docker; ensure_env; "${COMPOSE[@]}" stop
     ;;
   status)
-    require_docker; ensure_env; "${COMPOSE[@]}" ps
+    require_docker; [[ -f "${ENV_FILE}" ]] || { echo "Missing .env." >&2; exit 1; }; "${COMPOSE[@]}" ps
     ;;
   logs)
-    require_docker; ensure_env; "${COMPOSE[@]}" logs -f
+    require_docker; [[ -f "${ENV_FILE}" ]] || { echo "Missing .env." >&2; exit 1; }; "${COMPOSE[@]}" logs -f
+    ;;
+  down)
+    require_docker; ensure_env; "${COMPOSE[@]}" down
     ;;
   backup)
-    require_docker; backup_database
+    shift; exec "${DEPLOY_DIR}/backup.sh" "$@"
     ;;
   uninstall)
-    require_docker; ensure_env; "${COMPOSE[@]}" down
-    echo "Containers removed. Database volume and ${ENV_FILE} were preserved."
+    shift; exec "${DEPLOY_DIR}/uninstall.sh" "$@"
     ;;
   -h|--help|help)
     usage

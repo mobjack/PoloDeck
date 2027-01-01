@@ -22,6 +22,10 @@ docker compose version
 
 Both commands should succeed.
 
+## Local backup, restore and full uninstall
+
+Use `./setup/backup.sh`, `./setup/restore.sh`, and `./setup/uninstall.sh`. See [Recovery and uninstall](../deploy/RECOVERY.md) for prerequisites, the .set format, maintenance workflow, and destructive confirmation. The development checkout shares the same recovery implementation shipped with customer deployment.
+
 ## Quick start
 
 From the repository root:
