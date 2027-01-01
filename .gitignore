@@ -50,3 +50,8 @@ coverage/
 # Optional: local overrides
 *.local
 prompt.md
+
+# Private recovery artifacts
+.recovery.lock/
+*.set
+__pycache__/

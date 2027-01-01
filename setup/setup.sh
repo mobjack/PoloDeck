@@ -278,6 +278,16 @@ main() {
       ;;
   esac
   case "${cmd}" in
+    config|install|start|stop|restart|update|up|down|migrate|build|restart-api)
+      RECOVERY_LOCK="${SETUP_DIR}/.recovery.lock"
+      if ! mkdir -m 700 "${RECOVERY_LOCK}"; then
+        echo "error: another PoloDeck maintenance or recovery operation is active." >&2
+        exit 1
+      fi
+      trap 'rmdir "${RECOVERY_LOCK}"' EXIT
+      ;;
+  esac
+  case "${cmd}" in
     -h | --help | help)
       usage
       ;;

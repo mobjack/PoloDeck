@@ -17,6 +17,7 @@ jobs:
           bash -n setup/setup.sh
           bash -n deploy/install.sh
           python3 tests/installer/linux-macos.py
+          python3 tests/installer/recovery-archive.py
           # Exercise the generated password throughout the real Compose lifecycle.
           ./setup/setup.sh config
 
@@ -46,13 +47,16 @@ jobs:
           docker compose -f setup/docker-compose.yml --project-directory setup logs
           exit 1
 
+      - name: Verify disposable database recovery and uninstall
+        run: python3 tests/installer/recovery-ci.py
+
       - name: Show container status
         if: always()
-        run: docker compose -f setup/docker-compose.yml --project-directory setup ps
+        run: if [ -f setup/.env ]; then docker compose -f setup/docker-compose.yml --project-directory setup ps; fi
 
       - name: Stop stack
         if: always()
-        run: docker compose -f setup/docker-compose.yml --project-directory setup down -v
+        run: if [ -f setup/.env ]; then docker compose -f setup/docker-compose.yml --project-directory setup down -v; fi
 
   esp32:
     name: Test core and build ESP32-S3 firmware
